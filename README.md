@@ -32,10 +32,20 @@ Full feature documentation, JSON schema guides, and examples are available in th
 
 ### Installation
 
-Using a Python virtual environment is recommended. Requirements for using the
-library are listed in [`requirements.txt`](requirements.txt). Install them using:
+Install Jexflow directly from its GitHub repository (Python 3.12 or newer):
 
 ```bash
+python -m pip install "jexflow @ git+https://github.com/detobel36/Jexflow.git"
+```
+
+### Development Setup
+
+To contribute to Jexflow, clone the repository and install the development
+requirements in a virtual environment:
+
+```bash
+git clone https://github.com/detobel36/Jexflow.git
+cd Jexflow
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt

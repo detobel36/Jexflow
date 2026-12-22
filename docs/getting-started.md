@@ -6,14 +6,15 @@ Jexflow executes web scraping workflows defined entirely in JSON. It requires mi
 
 ## Dependencies
 
-Using a Python virtual environment is recommended for local development.
-Python dependencies are listed in [`requirements.txt`](../requirements.txt):
+Install Jexflow directly from its GitHub repository (Python 3.12 or newer):
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install "jexflow @ git+https://github.com/detobel36/Jexflow.git"
 ```
+
+This installs Jexflow and its runtime dependencies. For local development,
+the additional tools and dependencies used for tests and the preview app are
+listed in [`requirements.txt`](../requirements.txt).
 
 ---
 
