@@ -38,6 +38,19 @@ Install Jexflow directly from its GitHub repository (Python 3.12 or newer):
 python -m pip install "jexflow @ git+https://github.com/detobel36/Jexflow.git"
 ```
 
+### Development Setup
+
+To contribute to Jexflow, clone the repository and install the development
+requirements in a virtual environment:
+
+```bash
+git clone https://github.com/detobel36/Jexflow.git
+cd Jexflow
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
 ### Running from CLI (Command-Line Testing)
 
 You can launch and test scrapers directly from the command line:
