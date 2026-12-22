@@ -25,8 +25,8 @@ def test_cli_stdout(capsys: pytest.CaptureFixture[str]):
                 "fields": {
                     "title": {
                         "extract": {
-                            "selector": "h1",
-                            "selector_type": "css",
+                            "selector": ".//h1",
+                            "selector_type": "xpath",
                         },
                         "type": "text",
                     },
@@ -58,8 +58,8 @@ def test_cli_output_file(tmp_path: Path):
                 "fields": {
                     "title": {
                         "extract": {
-                            "selector": "h1",
-                            "selector_type": "css",
+                            "selector": ".//h1",
+                            "selector_type": "xpath",
                         },
                         "type": "text",
                     },

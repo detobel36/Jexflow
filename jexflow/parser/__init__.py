@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, Any
 
 from jexflow.errors import ParsingError
 from jexflow.parser.base import BaseDocument, SelectorEngine
-from jexflow.parser.html import CSSSelectorEngine, HTMLDocument, XPathSelectorEngine
+from jexflow.parser.html import HTMLDocument, XPathSelectorEngine
 from jexflow.parser.json_parser import JSONDocument, JSONPathSelectorEngine
 
 if TYPE_CHECKING:
@@ -18,7 +18,6 @@ DOCUMENT_PARSERS: dict[str, Callable[[Any], BaseDocument]] = {
 
 # Selector engines registry
 SELECTOR_ENGINES: dict[str, SelectorEngine] = {
-    "css": CSSSelectorEngine(),
     "xpath": XPathSelectorEngine(),
     "jsonpath": JSONPathSelectorEngine(),
     "json": JSONPathSelectorEngine(),
@@ -48,7 +47,7 @@ def get_document(content: Any, parser_type: str = "html") -> BaseDocument:  # no
     return parser_factory(content)
 
 
-def get_selector_engine(selector_type: str = "css") -> SelectorEngine:
+def get_selector_engine(selector_type: str = "xpath") -> SelectorEngine:
     """Get selector engine by type."""
     engine_key = selector_type.lower()
     if engine_key not in SELECTOR_ENGINES:
@@ -68,7 +67,6 @@ def __getattr__(name: str) -> Any:  # noqa: ANN401
 
 __all__ = [
     "BaseDocument",
-    "CSSSelectorEngine",
     "ElementExtractor",
     "HTMLDocument",
     "JSONDocument",

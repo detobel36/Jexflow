@@ -77,7 +77,8 @@ def test_csrf_schema_validation() -> None:
                     "csrf_token": {
                         "url": "https://example.com/csrf-page",
                         "extract": {
-                            "selector": "meta[name='csrf-token']",
+                            "selector": ".//meta[@name='csrf-token']",
+                            "selector_type": "xpath",
                         },
                         "type": "attribute",
                         "attribute": "content",
@@ -105,7 +106,8 @@ def test_csrf_automated_fetching_and_injection() -> None:
                     "csrf_token": {
                         "url": "https://example.com/login",
                         "extract": {
-                            "selector": "meta[name='csrf-token']",
+                            "selector": ".//meta[@name='csrf-token']",
+                            "selector_type": "xpath",
                         },
                         "type": "attribute",
                         "attribute": "content",

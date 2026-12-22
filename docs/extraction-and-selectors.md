@@ -1,8 +1,12 @@
 # Extraction and Selectors
 
+> HTML extraction supports XPath only; CSS selectors are not supported. See
+> [XPATH.md](../XPATH.md) for details.
+
 ## Overview
 
-Jexflow supports parsing HTML pages using `lxml` (via CSS and XPath) as well as REST API JSON structures (via JSONPath).
+Jexflow parses HTML with `htmlement` and evaluates XPath with `elementpath`.
+REST API JSON structures continue to use JSONPath.
 
 Extraction occurs in two distinct stages:
 1. **Container Extraction (`extract`)**: Identifies repeating HTML block elements or JSON list items in a response.
@@ -15,6 +19,7 @@ Extraction occurs in two distinct stages:
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
 | `extract` | object | Optional | Sub-container extraction selector for nested fields, or field element selector object containing `selector` and optional `selector_type`. |
+| `selector_type` | string | `"xpath"` for HTML | Use `"xpath"` for HTML and `"jsonpath"`/`"json"` for JSON data. |
 | `type` | string | `"text"` | `"text"` to extract element text/primitive value, or `"attribute"` for an HTML/JSON attribute value. |
 | `attribute` | string | Required if `type="attribute"` | Name of the attribute to extract. |
 | `transform` | array | `[]` | Pipeline of transformations to apply to extracted value(s). |
@@ -22,30 +27,25 @@ Extraction occurs in two distinct stages:
 
 ---
 
-## Selector Types: CSS, XPath, and JSONPath
+## Selector Types: XPath and JSONPath
 
-### CSS Selectors
-Use standard CSS selector syntax:
+Use XPath expressions for HTML selection, including class matching, attributes,
+and element positions:
 ```json
-"title": {
-  "extract": {
-    "selector": "h2.title",
-    "selector_type": "css"
+{
+  "title": {
+    "extract": {
+      "selector": ".//h2[contains(concat(' ', normalize-space(@class), ' '), ' title ')]",
+      "selector_type": "xpath"
+    },
+    "type": "text"
   },
-  "type": "text"
-}
-```
-
-### XPath Queries
-Use XPath expressions for advanced HTML selection:
-```json
-"link": {
-  "extract": {
-    "selector": ".//a/@href",
-    "selector_type": "xpath"
-  },
-  "type": "attribute",
-  "attribute": "href"
+  "link": {
+    "extract": {
+      "selector": ".//a/@href",
+      "selector_type": "xpath"
+    }
+  }
 }
 ```
 
@@ -68,21 +68,9 @@ JSONPath syntax supports:
 
 ---
 
-## Selecting Specific Elements by Position (e.g., 3rd Element)
+## Selecting Specific Elements by Position
 
-### CSS Selectors (`:nth-child`)
-
-```json
-"third_item": {
-  "extract": {
-    "selector": "ul.items > li:nth-child(3)",
-    "selector_type": "css"
-  },
-  "type": "text"
-}
-```
-
-### XPath Indexing (`[n]`)
+XPath predicates use one-based position indexes:
 
 ```json
 "third_item": {

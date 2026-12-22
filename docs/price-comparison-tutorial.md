@@ -1,5 +1,8 @@
 # Tutorial: Price Comparison Across Multiple E-Commerce Stores
 
+> HTML examples use XPath. CSS selector support has been removed; see
+> [XPATH.md](../XPATH.md).
+
 This tutorial demonstrates how to perform price comparisons across multiple e-commerce websites (such as **Delhaize** and **Colruyt**) using Jexflow as a Python library without writing website-specific scraping logic in Python.
 
 By defining the site-specific extraction rules in configuration JSON files (such as `delhaize.json` and `colruyt.json`), an external developer can write a single, generic Python script that imports `Scraper` from `jexflow`, executes all workflow steps for each store, and aggregates the results for price comparison.
@@ -53,14 +56,14 @@ The JSON configuration files reside in the `examples/` directory.
         "url": "https://www.delhaize.be/shop/search?q={{search_term}}%3Arelevance&text={{search_term}}&sort=relevance"
       },
       "extract": {
-        "selector": ".product-item, [data-testimonial='product-card']",
-        "selector_type": "css"
+        "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' product-item ') or @data-testimonial='product-card']",
+        "selector_type": "xpath"
       },
       "fields": {
         "title": {
           "extract": {
-            "selector": ".product-title, .product-name, h3",
-            "selector_type": "css"
+            "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' product-title ') or contains(concat(' ', normalize-space(@class), ' '), ' product-name ') or self::h3]",
+            "selector_type": "xpath"
           },
           "type": "text",
           "transform": [
@@ -69,8 +72,8 @@ The JSON configuration files reside in the `examples/` directory.
         },
         "price": {
           "extract": {
-            "selector": ".product-price, .price-amount",
-            "selector_type": "css"
+            "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' product-price ') or contains(concat(' ', normalize-space(@class), ' '), ' price-amount ')]",
+            "selector_type": "xpath"
           },
           "type": "text",
           "transform": [
@@ -109,14 +112,14 @@ The JSON configuration files reside in the `examples/` directory.
         "url": "https://www.colruyt.be/fr/produits?method=user%20typed&o=product%20overview&page=1&searchTerm={{search_term}}&suggestion=none&type=product"
       },
       "extract": {
-        "selector": ".product-grid__item, .product-card",
-        "selector_type": "css"
+        "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' product-grid__item ') or contains(concat(' ', normalize-space(@class), ' '), ' product-card ')]",
+        "selector_type": "xpath"
       },
       "fields": {
         "title": {
           "extract": {
-            "selector": ".product-card__title, .product-name, h3",
-            "selector_type": "css"
+            "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' product-card__title ') or contains(concat(' ', normalize-space(@class), ' '), ' product-name ') or self::h3]",
+            "selector_type": "xpath"
           },
           "type": "text",
           "transform": [
@@ -125,8 +128,8 @@ The JSON configuration files reside in the `examples/` directory.
         },
         "price": {
           "extract": {
-            "selector": ".product-card__price, .price-value",
-            "selector_type": "css"
+            "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' product-card__price ') or contains(concat(' ', normalize-space(@class), ' '), ' price-value ')]",
+            "selector_type": "xpath"
           },
           "type": "text",
           "transform": [

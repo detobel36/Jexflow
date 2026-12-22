@@ -81,16 +81,16 @@ def test_highlight_html_elements():
 
     highlighted = highlight_html_elements(
         html_content=html_input,
-        container_selector=".product",
-        container_selector_type="css",
-        fields_config={"price": {"extract": {"selector": ".price", "selector_type": "css"}}},
+        container_selector=".//div[@class='product']",
+        container_selector_type="xpath",
+        fields_config={"price": {"extract": {"selector": ".//span[@class='price']", "selector_type": "xpath"}}},
         base_url="https://example.com/store/items",
     )
 
     assert 'data-debugger-container="true"' in highlighted
-    assert 'data-debugger-selector=".product"' in highlighted
+    assert 'data-debugger-selector=".//div[@class=\'product\']"' in highlighted
     assert 'data-debugger-field="price"' in highlighted
-    assert 'data-debugger-field-selector=".price"' in highlighted
+    assert 'data-debugger-field-selector=".//span[@class=\'price\']"' in highlighted
     assert "debugger-preview-styles" in highlighted
     assert "<base" not in highlighted
     assert "/api/proxy?url=https%3A%2F%2Fexample.com%2Fimage.png" in highlighted
@@ -134,18 +134,18 @@ def test_debug_session_navigation_and_caching():
             {
                 "id": "step_items",
                 "request": {"method": "GET", "url": "{{base_url}}/items"},
-                "extract": {"selector": ".item", "selector_type": "css"},
+                "extract": {"selector": ".//div[@class='item']", "selector_type": "xpath"},
                 "fields": {
-                    "id": {"extract": {"selector": ".id"}, "type": "text"},
+                    "id": {"extract": {"selector": ".//span[@class='id']"}, "type": "text"},
                 },
             },
             {
                 "id": "step_details",
                 "for_each": {"from": "step_items", "field": "id"},
                 "request": {"method": "GET", "url": "{{base_url}}/detail/{{id}}"},
-                "extract": {"selector": ".detail", "selector_type": "css"},
+                "extract": {"selector": ".//div[@class='detail']", "selector_type": "xpath"},
                 "fields": {
-                    "val": {"extract": {"selector": ".val"}, "type": "text"},
+                    "val": {"extract": {"selector": ".//span[@class='val']"}, "type": "text"},
                 },
             },
         ],

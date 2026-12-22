@@ -228,7 +228,7 @@ class DebugSession:
             raw_html = trace["response"].get("text", "")
             ext_cfg = trace.get("extract", {})
             container_sel = ext_cfg.get("selector") if ext_cfg else None
-            container_sel_type = ext_cfg.get("selector_type", "css") if ext_cfg else "css"
+            container_sel_type = ext_cfg.get("selector_type", "xpath") if ext_cfg else "xpath"
             fields_cfg = step_cfg.get("fields") if step_cfg else None
             req_url = trace.get("request", {}).get("url") if trace.get("request") else None
 

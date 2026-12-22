@@ -1,7 +1,7 @@
-httpx
-lxml
-jsonschema
-cssselect
+httpx>=0.23,<0.29
+htmlement>=2.0,<3
+elementpath>=4.8,<5
+jsonschema>=4.17,<4.24
 pytest
 ruff
 fastapi

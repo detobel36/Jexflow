@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import logging
+import xml.etree.ElementTree as ET
 from typing import Any
 from urllib.parse import quote, urljoin
 
-import lxml.html
+import htmlement
 
 from jexflow.parser import get_selector_engine
 
@@ -94,7 +95,7 @@ def _highlight_fields(
             continue
 
         f_selector = extract_cfg.get("selector")
-        f_sel_type = extract_cfg.get("selector_type", default_sel_type or "css")
+        f_sel_type = extract_cfg.get("selector_type", default_sel_type or "xpath")
 
         if not f_selector:
             continue
@@ -138,10 +139,27 @@ def _rewrite_urls_for_proxy(tree: Any, base_url: str | None) -> None:  # noqa: A
                 elem.set(attr, proxied)
 
 
+def _remove_base_elements(tree: Any) -> None:  # noqa: ANN401
+    """Remove base elements so proxied links resolve relative to the preview."""
+    for parent in tree.iter():
+        for child in list(parent):
+            if child.tag == "base":
+                parent.remove(child)
+
+
+def _inject_preview_assets(head_elem: ET.Element) -> None:
+    """Append the debugger CSS and script to the document head."""
+    injected_tree = htmlement.fromstring(f"<html><head>{INJECTED_PREVIEW_STYLES}</head></html>")
+    injected_head = injected_tree.find("head")
+    if injected_head is not None:
+        for child in list(injected_head):
+            head_elem.append(child)
+
+
 def highlight_html_elements(
     html_content: str,
     container_selector: str | None = None,
-    container_selector_type: str = "css",
+    container_selector_type: str = "xpath",
     fields_config: dict[str, Any] | None = None,
     base_url: str | None = None,
 ) -> str:
@@ -150,7 +168,7 @@ def highlight_html_elements(
         return html_content
 
     try:
-        tree = lxml.html.fromstring(html_content)
+        tree = htmlement.fromstring(html_content)
     except Exception:  # noqa: BLE001
         return html_content
 
@@ -164,18 +182,13 @@ def highlight_html_elements(
 
     head_elem = tree.find("head")
     if head_elem is None:
-        head_elem = lxml.html.Element("head")
+        head_elem = ET.Element("head")
         tree.insert(0, head_elem)
 
-    # If a <base> tag exists, remove it so relative proxy paths (/api/proxy) resolve against local server origin
-    for existing_base in tree.findall(".//base"):
-        existing_base.getparent().remove(existing_base)
-
-    inject_frag = lxml.html.fragment_fromstring(f"<div>{INJECTED_PREVIEW_STYLES}</div>")
-    for child in list(inject_frag):
-        head_elem.append(child)
+    _remove_base_elements(tree)
+    _inject_preview_assets(head_elem)
 
     try:
-        return lxml.html.tostring(tree, encoding="unicode", method="html")
+        return ET.tostring(tree, encoding="unicode", method="html")
     except Exception:  # noqa: BLE001
         return html_content
