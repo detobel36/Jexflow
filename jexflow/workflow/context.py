@@ -1,10 +1,12 @@
+from __future__ import annotations
+
 from typing import Any
 
 
 class ExecutionContext:
     """Manages variable state, step results, and loop stack during execution."""
 
-    def __init__(self, variables: dict[str, Any] | None = None) -> "ExecutionContext":
+    def __init__(self, variables: dict[str, Any] | None = None) -> ExecutionContext:
         """Init.
 
         Args:
@@ -39,8 +41,9 @@ class ExecutionContext:
         2. Step results by step_id
         3. Active loop context stack (outermost to innermost).
         """
-        ctx = dict(self.global_variables) | self.step_results
+        ctx = dict(self.global_variables)
+        ctx.update(self.step_results)
         for frame in self._loop_stack:
-            ctx |= frame
+            ctx.update(frame)
 
         return ctx

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from jexflow.transforms.base import BaseTransformer
 from jexflow.transforms.builtin import (
     LowerTransformer,

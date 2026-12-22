@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import time
 from typing import Any
 
@@ -13,7 +15,7 @@ from jexflow.workflow.context import ExecutionContext
 class StepExecutor:
     """Executes an individual workflow step."""
 
-    def __init__(self, http_client: HTTPClient) -> "StepExecutor":
+    def __init__(self, http_client: HTTPClient) -> StepExecutor:
         """Init.
 
         Args:
@@ -59,7 +61,8 @@ class StepExecutor:
 
         if f_transforms:
             extracted_vals, transform_trace = TransformerRegistry.apply_pipeline_with_trace(
-                extracted_vals, f_transforms,
+                extracted_vals,
+                f_transforms,
             )
 
         if len(extracted_vals) == 0:
@@ -108,8 +111,7 @@ class StepExecutor:
             sub_containers = [container]
 
         nested_results = [
-            self._extract_fields_from_container(sub_c, sub_fields, default_sel_type)
-            for sub_c in sub_containers
+            self._extract_fields_from_container(sub_c, sub_fields, default_sel_type) for sub_c in sub_containers
         ]
 
         if field_traces is not None and field_name is not None:
@@ -136,11 +138,19 @@ class StepExecutor:
         for field_name, field_cfg in fields_config.items():
             if "fields" in field_cfg:
                 item_data[field_name] = self._extract_nested_field(
-                    container, field_cfg, default_sel_type, field_traces, field_name,
+                    container,
+                    field_cfg,
+                    default_sel_type,
+                    field_traces,
+                    field_name,
                 )
             else:
                 item_data[field_name] = self._extract_single_field(
-                    container, field_cfg, default_sel_type, field_traces, field_name,
+                    container,
+                    field_cfg,
+                    default_sel_type,
+                    field_traces,
+                    field_name,
                 )
         return item_data
 
@@ -168,6 +178,7 @@ class StepExecutor:
         if (text.startswith("{") and text.endswith("}")) or (text.startswith("[") and text.endswith("]")):
             try:
                 import json  # noqa: PLC0415
+
                 json.loads(text)
             except ValueError:
                 pass
@@ -177,7 +188,9 @@ class StepExecutor:
         return "html"
 
     def _fetch_csrf_token(
-        self, csrf_cfg: dict[str, Any], context: ExecutionContext,
+        self,
+        csrf_cfg: dict[str, Any],
+        context: ExecutionContext,
     ) -> str | None:
         """Fetch CSRF token from specified URL and extract its value."""
         tpl_ctx = context.get_template_context()
@@ -208,7 +221,9 @@ class StepExecutor:
         return str(token_val) if token_val is not None else None
 
     def _apply_csrf_if_configured(
-        self, req_config: dict[str, Any], context: ExecutionContext,
+        self,
+        req_config: dict[str, Any],
+        context: ExecutionContext,
     ) -> dict[str, Any]:
         """Fetch CSRF token if configured and inject into request headers/params."""
         csrf_cfg = req_config.get("csrf_token")
@@ -235,8 +250,11 @@ class StepExecutor:
             updated_req["headers"] = headers_dict
 
         return updated_req
+
     def _execute_http_request_with_retry(
-        self, req_config: dict[str, Any], tpl_ctx: dict[str, Any],
+        self,
+        req_config: dict[str, Any],
+        tpl_ctx: dict[str, Any],
     ) -> tuple[HTTPRequest, Any, float]:
         """Execute HTTP request with optional per-request timeout and retry parameters."""
         rendered_url = TemplateRenderer.render_string(req_config["url"], tpl_ctx)
@@ -273,7 +291,9 @@ class StepExecutor:
         return request, response, duration_ms
 
     def execute_single_request_with_trace(
-        self, step_config: dict[str, Any], context: ExecutionContext,
+        self,
+        step_config: dict[str, Any],
+        context: ExecutionContext,
     ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
         """Execute a single request for a workflow step and return trace information."""
         req_config = step_config.get("request")
@@ -333,7 +353,10 @@ class StepExecutor:
                 results.append(container)
             else:
                 item_data = self._extract_fields_from_container(
-                    container, fields_config, default_sel_type, field_traces,
+                    container,
+                    fields_config,
+                    default_sel_type,
+                    field_traces,
                 )
                 results.append(item_data)
 
@@ -341,8 +364,7 @@ class StepExecutor:
         conditions = step_config.get("conditions")
         if conditions:
             filtered_results = [
-                item for item in results
-                if ConditionEvaluator.evaluate_conditions(conditions, item, tpl_ctx)
+                item for item in results if ConditionEvaluator.evaluate_conditions(conditions, item, tpl_ctx)
             ]
         else:
             filtered_results = results
@@ -457,7 +479,11 @@ class StepExecutor:
                 time.sleep(loop_delay)
 
             res_list, trace = self._execute_for_each_sub_item_with_trace(
-                step_config, context, item, sub_item, sub_field,
+                step_config,
+                context,
+                item,
+                sub_item,
+                sub_field,
             )
             step_results.extend(res_list)
             trace["iteration_index"] = idx
@@ -467,7 +493,9 @@ class StepExecutor:
         return step_results, traces
 
     def execute_with_trace(
-        self, step_config: dict[str, Any], context: ExecutionContext,
+        self,
+        step_config: dict[str, Any],
+        context: ExecutionContext,
     ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         """Execute a single workflow step and return (results, traces_per_iteration)."""
         step_id = step_config["id"]
@@ -494,7 +522,7 @@ class StepExecutor:
 class WorkflowEngine:
     """Orchestrates execution of workflow steps."""
 
-    def __init__(self, http_client: HTTPClient) -> "WorkflowEngine":
+    def __init__(self, http_client: HTTPClient) -> WorkflowEngine:
         """Init.
 
         Args:

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import re
 from typing import Any
 
@@ -34,7 +36,7 @@ class TemplateRenderer:
         return cls.VAR_PATTERN.sub(replace_match, template)
 
     @classmethod
-    def render_data(cls, data: Any, context: dict[str, Any]) -> Any: # noqa: ANN401
+    def render_data(cls, data: Any, context: dict[str, Any]) -> Any:  # noqa: ANN401
         """Recursively render template strings in dicts, lists, or primitive types."""
         if isinstance(data, str):
             return cls.render_string(data, context)

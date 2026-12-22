@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from jexflow.extraction import ElementExtractor
 from jexflow.parser import HTMLDocument
 
@@ -25,21 +27,22 @@ def test_html_parsing_and_css_extraction():
     assert len(containers) == 2
 
     # Extract title text from first container
-    titles = ElementExtractor.extract_field_values(containers[0], ".title", selector_type="css",
-                                                   extraction_type="text")
+    titles = ElementExtractor.extract_field_values(containers[0], ".title", selector_type="css", extraction_type="text")
     assert titles == ["  Widget A  "]
 
     # Extract href attribute from link
-    links = ElementExtractor.extract_field_values(containers[0], "a.link", selector_type="css",
-                                                  extraction_type="attribute", attribute="href")
+    links = ElementExtractor.extract_field_values(
+        containers[0], "a.link", selector_type="css", extraction_type="attribute", attribute="href"
+    )
     assert links == ["/item/1"]
 
 
 def test_xpath_extraction():
     doc = HTMLDocument(HTML_SAMPLE)
 
-    titles = ElementExtractor.extract_field_values(doc, "//h2[@class='title']", selector_type="xpath",
-                                                   extraction_type="text")
+    titles = ElementExtractor.extract_field_values(
+        doc, "//h2[@class='title']", selector_type="xpath", extraction_type="text"
+    )
     assert titles == ["  Widget A  ", "Widget B"]
 
     attrs = ElementExtractor.extract_field_values(doc, "//a/@href", selector_type="xpath")
@@ -64,12 +67,18 @@ def test_css_nth_element_selection():
     doc = HTMLDocument(LIST_SAMPLE)
 
     nth_child_3 = ElementExtractor.extract_field_values(
-        doc, "ul.items > li:nth-child(3)", selector_type="css", extraction_type="text",
+        doc,
+        "ul.items > li:nth-child(3)",
+        selector_type="css",
+        extraction_type="text",
     )
     assert nth_child_3 == ["Third Item"]
 
     nth_type_3 = ElementExtractor.extract_field_values(
-        doc, "ul.items > li:nth-of-type(3)", selector_type="css", extraction_type="text",
+        doc,
+        "ul.items > li:nth-of-type(3)",
+        selector_type="css",
+        extraction_type="text",
     )
     assert nth_type_3 == ["Third Item"]
 
@@ -78,6 +87,9 @@ def test_xpath_nth_element_selection():
     doc = HTMLDocument(LIST_SAMPLE)
 
     xpath_3 = ElementExtractor.extract_field_values(
-        doc, "//ul[@class='items']/li[3]", selector_type="xpath", extraction_type="text",
+        doc,
+        "//ul[@class='items']/li[3]",
+        selector_type="xpath",
+        extraction_type="text",
     )
     assert xpath_3 == ["Third Item"]

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from jexflow.config.validator import (
     SCRAPER_CONFIG_SCHEMA,
     ConfigLoader,

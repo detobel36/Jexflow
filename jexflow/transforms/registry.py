@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from typing import Any, ClassVar
 
 from jexflow.errors import TransformationError
@@ -101,7 +103,9 @@ class TransformerRegistry:
 
     @classmethod
     def apply_pipeline_with_trace(
-        cls, values: list[str], pipeline_specs: list[str | dict[str, Any]],
+        cls,
+        values: list[str],
+        pipeline_specs: list[str | dict[str, Any]],
     ) -> tuple[list[str], list[dict[str, Any]]]:
         """Run a list of values through transformations and return trace details.
 
@@ -118,12 +122,14 @@ class TransformerRegistry:
             transformer = cls.create(spec)
             input_vals = list(current)
             current = transformer.apply(current)
-            trace.append({
-                "spec": spec,
-                "name": name,
-                "input": input_vals,
-                "output": list(current),
-            })
+            trace.append(
+                {
+                    "spec": spec,
+                    "name": name,
+                    "input": input_vals,
+                    "output": list(current),
+                }
+            )
 
         return current, trace
 

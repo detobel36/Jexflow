@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from pathlib import Path
 
 import httpx
@@ -282,6 +284,7 @@ def test_debug_session_save_config(tmp_path: Path):
     # Attempt saving invalid json
     invalid_json = "{"
     import pytest
+
     with pytest.raises(ValueError, match="Cannot save configuration due to syntax error"):
         session.save_config(invalid_json, filepath=target_file)
 

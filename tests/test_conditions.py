@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from jexflow.workflow.conditions import ConditionEvaluator
 
 

@@ -32,7 +32,7 @@ Full feature documentation, JSON schema guides, and examples are available in th
 
 ### Installation
 
-Install Jexflow directly from its GitHub repository (Python 3.12 or newer):
+Install Jexflow directly from its GitHub repository (Python 3.8 or newer):
 
 ```bash
 python -m pip install "jexflow @ git+https://github.com/detobel36/Jexflow.git"
