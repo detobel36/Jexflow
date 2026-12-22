@@ -1,13 +1,15 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from types import TracebackType
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import httpx
 
 from jexflow.errors import HTTPError
 from jexflow.http.models import HTTPRequest, HTTPResponse
+
+if TYPE_CHECKING:
+    from types import TracebackType
 
 
 class HTTPClient(ABC):
@@ -25,7 +27,7 @@ class HTTPClient(ABC):
         return self
 
     def __exit__(
-        self, exc_type: type[BaseException] | None, exc_val: BaseException | None, exc_tb: TracebackType | None
+        self, exc_type: type[BaseException] | None, exc_val: BaseException | None, exc_tb: TracebackType | None,
     ) -> None:
         """Context manager support."""
         self.close()

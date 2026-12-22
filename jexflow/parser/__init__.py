@@ -1,12 +1,14 @@
 from __future__ import annotations
 
-from collections.abc import Callable
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from jexflow.errors import ParsingError
 from jexflow.parser.base import BaseDocument, SelectorEngine
 from jexflow.parser.html import CSSSelectorEngine, HTMLDocument, XPathSelectorEngine
 from jexflow.parser.json_parser import JSONDocument, JSONPathSelectorEngine
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 # Document parsers registry
 DOCUMENT_PARSERS: dict[str, Callable[[Any], BaseDocument]] = {

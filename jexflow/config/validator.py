@@ -1,13 +1,15 @@
 from __future__ import annotations
 
 import json
-from os import PathLike
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import jsonschema
 
 from jexflow.errors import ConfigValidationError
+
+if TYPE_CHECKING:
+    from os import PathLike
 
 SCRAPER_CONFIG_SCHEMA: dict[str, Any] = {
     "$schema": "http://json-schema.org/draft-07/schema#",

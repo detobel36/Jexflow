@@ -32,7 +32,7 @@ def test_html_parsing_and_css_extraction():
 
     # Extract href attribute from link
     links = ElementExtractor.extract_field_values(
-        containers[0], "a.link", selector_type="css", extraction_type="attribute", attribute="href"
+        containers[0], "a.link", selector_type="css", extraction_type="attribute", attribute="href",
     )
     assert links == ["/item/1"]
 
@@ -41,7 +41,7 @@ def test_xpath_extraction():
     doc = HTMLDocument(HTML_SAMPLE)
 
     titles = ElementExtractor.extract_field_values(
-        doc, "//h2[@class='title']", selector_type="xpath", extraction_type="text"
+        doc, "//h2[@class='title']", selector_type="xpath", extraction_type="text",
     )
     assert titles == ["  Widget A  ", "Widget B"]
 

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import httpx
 from fastapi.testclient import TestClient
@@ -9,6 +9,9 @@ from jexflow.http import HTTPXClient
 from preview.app import app
 from preview.html_highlighter import highlight_html_elements
 from preview.session import DebugSession
+
+if TYPE_CHECKING:
+    from pathlib import Path
 from preview.validation import find_key_line_number, validate_scraper_json
 
 

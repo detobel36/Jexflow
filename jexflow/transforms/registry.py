@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-from typing import Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from jexflow.errors import TransformationError
-from jexflow.transforms.base import BaseTransformer
 from jexflow.transforms.builtin import (
     Base64DecodeTransformer,
     Base64EncodeTransformer,
@@ -22,6 +21,9 @@ from jexflow.transforms.builtin import (
     URLEncodeTransformer,
     URLJoinTransformer,
 )
+
+if TYPE_CHECKING:
+    from jexflow.transforms.base import BaseTransformer
 
 
 class TransformerRegistry:
@@ -128,7 +130,7 @@ class TransformerRegistry:
                     "name": name,
                     "input": input_vals,
                     "output": list(current),
-                }
+                },
             )
 
         return current, trace

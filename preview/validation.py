@@ -77,7 +77,7 @@ def validate_scraper_json(json_str: str) -> dict[str, Any]:
                     "path": path_str,
                     "message": f"{path_str}: {err.message}",
                     "line": line,
-                }
+                },
             )
 
         return {
