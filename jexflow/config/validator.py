@@ -126,8 +126,8 @@ SCRAPER_CONFIG_SCHEMA: dict[str, Any] = {
                 "selector": {"type": "string"},
                 "selector_type": {
                     "type": "string",
-                    "enum": ["css", "xpath", "jsonpath", "json"],
-                    "default": "css",
+                    "enum": ["xpath", "jsonpath", "json"],
+                    "default": "xpath",
                 },
             },
             "additionalProperties": False,

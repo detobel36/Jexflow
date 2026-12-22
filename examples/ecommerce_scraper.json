@@ -12,14 +12,14 @@
         "url": "{{base_url}}/products"
       },
       "extract": {
-        "selector": ".product-card",
-        "selector_type": "css"
+        "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' product-card ')]",
+        "selector_type": "xpath"
       },
       "fields": {
         "id": {
           "extract": {
-            "selector": ".product-id",
-            "selector_type": "css"
+            "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' product-id ')]",
+            "selector_type": "xpath"
           },
           "type": "text",
           "transform": [
@@ -28,8 +28,8 @@
         },
         "title": {
           "extract": {
-            "selector": "h3.title",
-            "selector_type": "css"
+            "selector": ".//h3[contains(concat(' ', normalize-space(@class), ' '), ' title ')]",
+            "selector_type": "xpath"
           },
           "type": "text",
           "transform": [
@@ -49,13 +49,13 @@
         "url": "{{base_url}}/product/{{id}}"
       },
       "extract": {
-        "selector": "#product-detail",
-        "selector_type": "css"
+        "selector": ".//*[@id='product-detail']",
+        "selector_type": "xpath"
       },
       "fields": {
         "price": {
           "extract": {
-            "selector": "//span[@class='price-value']",
+            "selector": ".//span[contains(concat(' ', normalize-space(@class), ' '), ' price-value ')]",
             "selector_type": "xpath"
           },
           "type": "text",
@@ -68,8 +68,8 @@
         },
         "sku": {
           "extract": {
-            "selector": ".sku-code",
-            "selector_type": "css"
+            "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' sku-code ')]",
+            "selector_type": "xpath"
           },
           "type": "text",
           "transform": [

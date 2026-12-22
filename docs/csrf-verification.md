@@ -17,6 +17,9 @@ The fundamental process for handling CSRF verification in scraping workflows con
 
 ---
 
+> HTML selectors use XPath; CSS selector support has been removed. See
+> [XPATH.md](../XPATH.md).
+
 ## Manual Solution VS Optimised Solution
 
 Jexflow supports two ways of handling CSRF verification:
@@ -52,12 +55,14 @@ Jexflow supports two ways of handling CSRF verification:
         "url": "{{base_url}}/login"
       },
       "extract": {
-        "selector": "form#login-form"
+        "selector": ".//form[@id='login-form']",
+        "selector_type": "xpath"
       },
       "fields": {
         "csrf_token": {
           "extract": {
-            "selector": "input[name='_csrf_token']"
+            "selector": ".//input[@name='_csrf_token']",
+            "selector_type": "xpath"
           },
           "type": "attribute",
           "attribute": "value"
@@ -78,12 +83,14 @@ Jexflow supports two ways of handling CSRF verification:
         }
       },
       "extract": {
-        "selector": ".response-card"
+        "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' response-card ')]",
+        "selector_type": "xpath"
       },
       "fields": {
         "status": {
           "extract": {
-            "selector": ".status-message"
+            "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' status-message ')]",
+            "selector_type": "xpath"
           },
           "type": "text"
         }
@@ -118,7 +125,8 @@ With the optimised solution, you no longer need a preliminary extraction step. T
           "url": "{{base_url}}/login",
           "method": "GET",
           "extract": {
-            "selector": "input[name='_csrf_token']"
+            "selector": ".//input[@name='_csrf_token']",
+            "selector_type": "xpath"
           },
           "type": "attribute",
           "attribute": "value",
@@ -127,12 +135,14 @@ With the optimised solution, you no longer need a preliminary extraction step. T
         }
       },
       "extract": {
-        "selector": ".response-card"
+        "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' response-card ')]",
+        "selector_type": "xpath"
       },
       "fields": {
         "status": {
           "extract": {
-            "selector": ".status-message"
+            "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' status-message ')]",
+            "selector_type": "xpath"
           },
           "type": "text"
         }

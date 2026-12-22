@@ -12,14 +12,14 @@
         "url": "https://www.delhaize.be/shop/search?q={{search_term}}%3Arelevance&text={{search_term}}&sort=relevance"
       },
       "extract": {
-        "selector": ".product-item, [data-testimonial='product-card']",
-        "selector_type": "css"
+        "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' product-item ') or @data-testimonial='product-card']",
+        "selector_type": "xpath"
       },
       "fields": {
         "title": {
           "extract": {
-            "selector": ".product-title, .product-name, h3",
-            "selector_type": "css"
+            "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' product-title ') or contains(concat(' ', normalize-space(@class), ' '), ' product-name ') or self::h3]",
+            "selector_type": "xpath"
           },
           "type": "text",
           "transform": [
@@ -28,8 +28,8 @@
         },
         "price": {
           "extract": {
-            "selector": ".product-price, .price-amount",
-            "selector_type": "css"
+            "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' product-price ') or contains(concat(' ', normalize-space(@class), ' '), ' price-amount ')]",
+            "selector_type": "xpath"
           },
           "type": "text",
           "transform": [

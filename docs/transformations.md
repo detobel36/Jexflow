@@ -63,16 +63,25 @@ Transformations are configured as an ordered array of transformer keywords or pa
 
 ---
 
-## JSON Pipeline Example
+## HTML Pipeline Example
+
+> HTML examples use XPath. CSS selector support has been removed; see
+> [XPATH.md](../XPATH.md).
 
 ```json
 {
   "id": "transform_example",
   "request": { "url": "https://example.com/products" },
-  "extract": { "selector": ".product" },
+  "extract": {
+    "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' product ')]",
+    "selector_type": "xpath"
+  },
   "fields": {
     "clean_price": {
-      "extract": { "selector": ".price-tag" },
+      "extract": {
+        "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' price-tag ')]",
+        "selector_type": "xpath"
+      },
       "type": "text",
       "transform": [
         "trim",

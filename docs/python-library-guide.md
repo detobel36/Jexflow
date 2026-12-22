@@ -1,6 +1,9 @@
 # Using Jexflow as a Python Library
 
-Jexflow is not only a CLI tool for running configuration-driven scraping workflows; it can also be used directly as a Python library, similar to libraries like **BeautifulSoup**, **PyQuery**, or **lxml**.
+> HTML selection uses XPath only; CSS selector support is not available. See
+> [XPATH.md](../XPATH.md).
+
+Jexflow is not only a CLI tool for running configuration-driven scraping workflows; it can also be used directly as a Python library, similar to libraries like **BeautifulSoup** or **PyQuery**.
 
 Whether you want to perform quick DOM/JSON queries programmatically, build custom scraping scripts, or extend Jexflow's document parsing capabilities, Jexflow provides both low-level and high-level Python APIs.
 
@@ -25,12 +28,16 @@ config_dict = {
     "version": "1.0",
     "steps": [
         {
-            "name": "fetch_page",
+            "id": "fetch_page",
             "request": {"method": "GET", "url": "https://example.com"},
             "extract": {
-                "container": "div.article",
-                "fields": {
-                    "title": {"selector": "h2", "type": "text"}
+                "selector": ".//div[contains(concat(' ', normalize-space(@class), ' '), ' article ')]",
+                "selector_type": "xpath"
+            },
+            "fields": {
+                "title": {
+                    "extract": {"selector": ".//h2", "selector_type": "xpath"},
+                    "type": "text"
                 }
             }
         }
@@ -47,30 +54,16 @@ results = scraper.run()
 
 ---
 
-## 2. Low-Level Usage: Parsing & Selection (BeautifulSoup-Style)
+## 2. Low-Level Usage: Parsing and XPath Selection
 
-For quick HTML or JSON parsing without defining full multi-step workflows, Jexflow offers document wrappers (`HTMLDocument`, `JSONDocument`) and selector engines (`CSSSelectorEngine`, `XPathSelectorEngine`, `JSONPathSelectorEngine`).
+For quick HTML or JSON parsing without defining full multi-step workflows,
+Jexflow offers document wrappers (`HTMLDocument`, `JSONDocument`) and selector
+engines (`XPathSelectorEngine`, `JSONPathSelectorEngine`).
 
-### HTML Parsing & Querying
+### HTML Parsing and XPath Queries
 
-#### BeautifulSoup vs Jexflow Comparison
-
-**BeautifulSoup:**
 ```python
-from bs4 import BeautifulSoup
-
-html_content = '<div class="product"><h1>Laptop</h1><span class="price">$999</span></div>'
-soup = BeautifulSoup(html_content, "html.parser")
-
-# Select title
-title = soup.select_one("div.product h1").get_text()
-# Select price
-price = soup.select_one("span.price").get_text()
-```
-
-**Jexflow:**
-```python
-from jexflow.parser import HTMLDocument, CSSSelectorEngine, XPathSelectorEngine
+from jexflow.parser import HTMLDocument, XPathSelectorEngine
 from jexflow.extraction import ElementExtractor
 
 html_content = '<div class="product"><h1 class="title">Laptop</h1><a href="/buy" class="link">Buy Now</a></div>'
@@ -78,17 +71,25 @@ html_content = '<div class="product"><h1 class="title">Laptop</h1><a href="/buy"
 # Parse document
 doc = HTMLDocument(html_content)
 
-# Option A: Extract field values directly using ElementExtractor
-titles = ElementExtractor.extract_field_values(doc, "h1.title", selector_type="css", extraction_type="text")
+# Extract field values directly using ElementExtractor
+titles = ElementExtractor.extract_field_values(
+    doc,
+    ".//h1[contains(concat(' ', normalize-space(@class), ' '), ' title ')]",
+    selector_type="xpath",
+    extraction_type="text",
+)
 print(titles)  # ['Laptop']
 
-links = ElementExtractor.extract_field_values(doc, ".//a/@href", selector_type="xpath", extraction_type="attribute", attribute="href")
+# XPath can select attribute values directly
+links = ElementExtractor.extract_field_values(
+    doc, ".//a/@href", selector_type="xpath"
+)
 print(links)   # ['/buy']
 
-# Option B: Use selector engine directly to retrieve lxml nodes
-css_engine = CSSSelectorEngine()
-nodes = css_engine.select(doc, "h1.title")
-print(nodes[0].text_content())  # Laptop
+# Or use the XPath engine directly
+xpath_engine = XPathSelectorEngine()
+nodes = xpath_engine.select(doc, ".//h1")
+print("".join(nodes[0].itertext()))  # Laptop
 ```
 
 ### JSON Parsing & Querying with JSONPath
@@ -169,5 +170,5 @@ print(matches)  # ['test@example.com']
 | Module | Purpose | Key Exports |
 | --- | --- | --- |
 | `jexflow` | High-level scraper execution | `Scraper`, `JexflowError` |
-| `jexflow.parser` | Document parsing & selection | `HTMLDocument`, `JSONDocument`, `CSSSelectorEngine`, `XPathSelectorEngine`, `JSONPathSelectorEngine`, `register_document_parser`, `register_selector_engine`, `get_document`, `get_selector_engine` |
+| `jexflow.parser` | Document parsing & selection | `HTMLDocument`, `JSONDocument`, `XPathSelectorEngine`, `JSONPathSelectorEngine`, `register_document_parser`, `register_selector_engine`, `get_document`, `get_selector_engine` |
 | `jexflow.extraction` | Element and field extraction | `ElementExtractor` |

@@ -10,7 +10,7 @@ class ElementExtractor:
     """Extracts text or attribute values from DOM nodes, JSON objects, or documents."""
 
     @staticmethod
-    def extract_nodes(root: Any, selector: str, selector_type: str = "css") -> list[Any]:  # noqa: ANN401
+    def extract_nodes(root: Any, selector: str, selector_type: str = "xpath") -> list[Any]:  # noqa: ANN401
         """Select matching nodes or objects."""
         engine = get_selector_engine(selector_type)
         return engine.select(root, selector)
@@ -20,7 +20,7 @@ class ElementExtractor:
         cls,
         root: Any,  # noqa: ANN401
         selector: str,
-        selector_type: str = "css",
+        selector_type: str = "xpath",
         extraction_type: str = "text",
         attribute: str | None = None,
     ) -> list[Any]:
@@ -53,8 +53,8 @@ class ElementExtractor:
                 continue
 
             if extraction_type == "text":
-                if hasattr(node, "text_content"):
-                    text_val = node.text_content()
+                if hasattr(node, "itertext"):
+                    text_val = "".join(node.itertext())
                 elif hasattr(node, "text") and node.text:
                     text_val = node.text
                 else:

@@ -6,6 +6,9 @@ Steps in Jexflow execute sequentially. Output from each step is stored under its
 
 ---
 
+> HTML examples use XPath. CSS selector support has been removed; see
+> [XPATH.md](../XPATH.md).
+
 ## Nested Loops on the Same Page
 
 Jexflow supports extracting nested loops on the same page. For example, when inspecting a page containing multiple product cards (`.products`), each product might contain nested sub-products or options (`.sub-product`, memory capacities, variants, etc.).
@@ -19,31 +22,34 @@ You can extract nested structures by defining a field containing its own `fields
     "url": "https://example.com/products"
   },
   "extract": {
-    "selector": ".product",
-    "selector_type": "css"
+    "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' product ')]",
+    "selector_type": "xpath"
   },
   "fields": {
     "product_name": {
       "extract": {
-        "selector": ".product-title"
+        "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' product-title ')]",
+        "selector_type": "xpath"
       },
       "type": "text"
     },
     "sub_products": {
       "extract": {
-        "selector": ".sub-product",
-        "selector_type": "css"
+        "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' sub-product ')]",
+        "selector_type": "xpath"
       },
       "fields": {
         "sub_id": {
           "extract": {
-            "selector": ".sub-id"
+            "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' sub-id ')]",
+            "selector_type": "xpath"
           },
           "type": "text"
         },
         "capacity": {
           "extract": {
-            "selector": ".memory-capacity"
+            "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' memory-capacity ')]",
+            "selector_type": "xpath"
           },
           "type": "text"
         }
@@ -122,29 +128,34 @@ Below is a complete workflow example. Step 1 loops on `.products` and for each p
         "url": "{{base_url}}/phones"
       },
       "extract": {
-        "selector": ".products"
+        "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' products ')]",
+        "selector_type": "xpath"
       },
       "fields": {
         "phone_model": {
           "extract": {
-            "selector": ".model-name"
+            "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' model-name ')]",
+            "selector_type": "xpath"
           },
           "type": "text"
         },
         "sub_products": {
           "extract": {
-            "selector": ".sub-product"
+            "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' sub-product ')]",
+            "selector_type": "xpath"
           },
           "fields": {
             "sub_id": {
               "extract": {
-                "selector": ".sub-id"
+                "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' sub-id ')]",
+                "selector_type": "xpath"
               },
               "type": "text"
             },
             "capacity": {
               "extract": {
-                "selector": ".memory-capacity"
+                "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' memory-capacity ')]",
+                "selector_type": "xpath"
               },
               "type": "text"
             }
@@ -163,19 +174,22 @@ Below is a complete workflow example. Step 1 loops on `.products` and for each p
         "url": "{{base_url}}/api/subproduct/{{sub_id}}"
       },
       "extract": {
-        "selector": ".details-card"
+        "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' details-card ')]",
+        "selector_type": "xpath"
       },
       "fields": {
         "price": {
           "extract": {
-            "selector": ".price"
+            "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' price ')]",
+            "selector_type": "xpath"
           },
           "type": "text",
           "transform": ["trim"]
         },
         "stock": {
           "extract": {
-            "selector": ".stock-status"
+            "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' stock-status ')]",
+            "selector_type": "xpath"
           },
           "type": "text"
         }

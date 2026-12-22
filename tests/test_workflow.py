@@ -68,20 +68,20 @@ def test_workflow_execution():
                     "url": "{{base_url}}/products",
                 },
                 "extract": {
-                    "selector": ".product",
-                    "selector_type": "css",
+                    "selector": ".//div[@class='product']",
+                    "selector_type": "xpath",
                 },
                 "fields": {
                     "id": {
                         "extract": {
-                            "selector": ".id",
+                            "selector": ".//span[@class='id']",
                         },
                         "type": "text",
                         "transform": ["trim"],
                     },
                     "name": {
                         "extract": {
-                            "selector": ".name",
+                            "selector": ".//span[@class='name']",
                         },
                         "type": "text",
                         "transform": ["trim"],
@@ -99,13 +99,13 @@ def test_workflow_execution():
                     "url": "{{base_url}}/details?id={{id}}",
                 },
                 "extract": {
-                    "selector": ".details",
-                    "selector_type": "css",
+                    "selector": ".//div[@class='details']",
+                    "selector_type": "xpath",
                 },
                 "fields": {
                     "price": {
                         "extract": {
-                            "selector": ".price",
+                            "selector": ".//span[@class='price']",
                         },
                         "type": "text",
                         "transform": ["trim", {"replace": {"from": "$", "to": ""}}],
@@ -310,31 +310,31 @@ def test_nested_loops_same_page_and_for_each_rest():
                     "url": "{{base_url}}/catalog",
                 },
                 "extract": {
-                    "selector": ".products",
-                    "selector_type": "css",
+                    "selector": ".//div[@class='products']",
+                    "selector_type": "xpath",
                 },
                 "fields": {
                     "model": {
                         "extract": {
-                            "selector": ".model",
+                            "selector": ".//span[@class='model']",
                         },
                         "type": "text",
                     },
                     "sub_products": {
                         "extract": {
-                            "selector": ".sub-product",
-                            "selector_type": "css",
+                            "selector": ".//div[@class='sub-product']",
+                            "selector_type": "xpath",
                         },
                         "fields": {
                             "sub_id": {
                                 "extract": {
-                                    "selector": ".sub-id",
+                                    "selector": ".//span[@class='sub-id']",
                                 },
                                 "type": "text",
                             },
                             "memory": {
                                 "extract": {
-                                    "selector": ".memory",
+                                    "selector": ".//span[@class='memory']",
                                 },
                                 "type": "text",
                             },
@@ -353,13 +353,13 @@ def test_nested_loops_same_page_and_for_each_rest():
                     "url": "{{base_url}}/subproduct/{{sub_id}}",
                 },
                 "extract": {
-                    "selector": ".rest-data",
-                    "selector_type": "css",
+                    "selector": ".//div[@class='rest-data']",
+                    "selector_type": "xpath",
                 },
                 "fields": {
                     "price": {
                         "extract": {
-                            "selector": ".price",
+                            "selector": ".//span[@class='price']",
                         },
                         "type": "text",
                     },
@@ -423,16 +423,9 @@ def test_workflow_positional_selector():
                     "url": "https://example.com/rankings",
                 },
                 "fields": {
-                    "css_third": {
-                        "extract": {
-                            "selector": "ul.rankings > li:nth-child(3)",
-                            "selector_type": "css",
-                        },
-                        "type": "text",
-                    },
                     "xpath_third": {
                         "extract": {
-                            "selector": "//ul[@class='rankings']/li[3]",
+                            "selector": ".//ul[@class='rankings']/li[3]",
                             "selector_type": "xpath",
                         },
                         "type": "text",
@@ -452,7 +445,6 @@ def test_workflow_positional_selector():
 
     assert len(results) == 1
     assert results[0] == {
-        "css_third": "Bronze Medal",
         "xpath_third": "Bronze Medal",
     }
 

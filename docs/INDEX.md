@@ -19,7 +19,7 @@ Welcome to the **Jexflow** wiki! Jexflow is a lightweight, configuration-driven 
 4. [Extraction and Selectors](extraction-and-selectors.md)
    - Container extraction (`extract`)
    - Field extraction (`fields`)
-   - Selectors: CSS vs XPath
+   - XPath for HTML and JSONPath for JSON
    - Extraction types (`text`, `attribute`)
 5. [Transformations Pipeline](transformations.md)
    - Field value transformation pipelines
@@ -34,8 +34,11 @@ Welcome to the **Jexflow** wiki! Jexflow is a lightweight, configuration-driven 
    - Step navigation, element highlighting, and loop iteration debugging
 8. [Using Jexflow as a Python Library](python-library-guide.md)
    - Programmatic workflow execution with `Scraper`
-   - Low-level HTML/JSON parsing and BeautifulSoup-style selection
+   - Low-level HTML/JSON parsing and XPath/JSONPath selection
    - Registering custom document parsers and selector engines
 9. [Price Comparison Tutorial Across Multiple Stores](price-comparison-tutorial.md)
    - Multi-store price comparison workflow (Delhaize & Colruyt)
    - Generic Python runner without store-specific code
+
+See [XPATH.md](../XPATH.md) for the XPath-only HTML selector API and parser
+dependencies.

@@ -30,13 +30,13 @@ class StepExecutor:
             return extract_cfg["selector_type"]
         if doc_type.lower() == "json":
             return "jsonpath"
-        return "css"
+        return "xpath"
 
     def _extract_single_field(
         self,
         container: Any,  # noqa: ANN401
         field_cfg: dict[str, Any],
-        default_sel_type: str = "css",
+        default_sel_type: str = "xpath",
         field_traces: dict[str, Any] | None = None,
         field_name: str | None = None,
     ) -> Any:  # noqa: ANN401
@@ -91,7 +91,7 @@ class StepExecutor:
         self,
         container: Any,  # noqa: ANN401
         field_cfg: dict[str, Any],
-        default_sel_type: str = "css",
+        default_sel_type: str = "xpath",
         field_traces: dict[str, Any] | None = None,
         field_name: str | None = None,
     ) -> list[dict[str, Any]]:
@@ -130,7 +130,7 @@ class StepExecutor:
         self,
         container: Any,  # noqa: ANN401
         fields_config: dict[str, Any],
-        default_sel_type: str = "css",
+        default_sel_type: str = "xpath",
         field_traces: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Extract fields from a container node, handling nested field definitions recursively."""
@@ -204,7 +204,7 @@ class StepExecutor:
         csrf_response = self.http_client.send(csrf_request)
         doc_type = "json" if "json" in csrf_cfg.get("extract", {}).get("selector_type", "") else "html"
         doc = get_document(csrf_response.text, doc_type)
-        default_sel_type = csrf_cfg.get("extract", {}).get("selector_type", "css")
+        default_sel_type = csrf_cfg.get("extract", {}).get("selector_type", "xpath")
 
         token_val = self._extract_single_field(
             doc,

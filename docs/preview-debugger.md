@@ -1,5 +1,8 @@
 # Scraper Preview & Debugger
 
+> HTML configurations use XPath; CSS selectors are not supported. The preview
+> schema and autocompletion follow the same rule. See [XPATH.md](../XPATH.md).
+
 The **Scraper Preview & Debugger** is an interactive web tool for developing, testing, and debugging scraper configurations.
 
 Thanks to its two-panel interface, you can edit your JSON scraper configuration on the left and preview execution results in real time on the right.

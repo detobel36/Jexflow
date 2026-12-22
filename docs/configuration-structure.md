@@ -1,5 +1,8 @@
 # Configuration Structure
 
+> HTML extraction uses XPath; CSS selector types are rejected. See
+> [XPATH.md](../XPATH.md) for details.
+
 ## Top-Level JSON Schema
 
 Every scraper configuration is represented as a JSON object containing global metadata, global variables, and an ordered array of workflow `steps`.
@@ -91,7 +94,7 @@ If validation fails, a `ConfigValidationError` is raised detailing all mismatche
 
 1. **Strict Extractions**: Field extraction definitions require selector properties (`selector`, `selector_type`) to be nested inside an `extract` object for both leaf and nested fields.
 2. **Condition Operators**: Step conditions use snake_case operators (`contains`, `not_contains`, `equals`, `not_equals`, `bigger_than`, `smaller_than`).
-3. **Selector Types**: Supported selector types are strictly restricted to `"css"`, `"xpath"`, `"jsonpath"`, and `"json"`.
+3. **Selector Types**: Supported selector types are `"xpath"`, `"jsonpath"`, and `"json"`. Use XPath for HTML.
 
 ---
 
@@ -116,20 +119,22 @@ If validation fails, a `ConfigValidationError` is raised detailing all mismatche
         }
       },
       "extract": {
-        "selector": ".product-card",
-        "selector_type": "css"
+        "selector": ".//*[contains(concat(' ', normalize-space(@class), ' '), ' product-card ')]",
+        "selector_type": "xpath"
       },
       "fields": {
         "product_id": {
           "extract": {
-            "selector": "a.product-link"
+            "selector": ".//*[self::a and contains(concat(' ', normalize-space(@class), ' '), ' product-link ')]",
+            "selector_type": "xpath"
           },
           "attribute": "data-id",
           "type": "attribute"
         },
         "title": {
           "extract": {
-            "selector": "h3.title"
+            "selector": ".//h3[contains(concat(' ', normalize-space(@class), ' '), ' title ')]",
+            "selector_type": "xpath"
           },
           "type": "text",
           "transform": ["trim"]
@@ -164,7 +169,7 @@ Each step defines a stage in the scraping workflow.
 To learn more about specific configuration sections:
 
 1. **[HTTP Requests](requests.md)** - Detailed guide on methods (`GET`, `POST`, `PUT`), `response_type` (`"html"`, `"json"`), headers, URL params, and dynamic templating.
-2. **[Extraction and Selectors](extraction-and-selectors.md)** - Container extraction vs field extraction, same-page nested loops, CSS vs XPath vs JSONPath, and HTML attributes.
+2. **[Extraction and Selectors](extraction-and-selectors.md)** - Container extraction vs field extraction, XPath for HTML, JSONPath for JSON, and HTML attributes.
 3. **[Transformations Pipeline](transformations.md)** - Transforming extracted text values with built-in or custom transformers.
 4. **[Workflows & Loops](workflows-and-loops.md)** - Building multi-step scrapers and running `for_each` loops across results.
 

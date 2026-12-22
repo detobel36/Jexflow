@@ -6,13 +6,13 @@
 [cc-by-nc-sa-image]: https://licensebuttons.net/l/by-nc-sa/4.0/88x31.png
 [cc-by-nc-sa-shield]: https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg
 
-A lightweight, configuration-driven web scraping engine in Python designed for low resource usage, fast parsing, and execution in embedded environments (such as Kodi addons on Raspberry Pi).
+A lightweight, configuration-driven web scraping engine in Python designed for low resource usage, fast parsing, and execution in embedded environments and on low-power devices.
 
 ## Features
 
 - **JSON Configuration-Driven**: Define scraping workflows, URL templates, selectors, and transformations purely in JSON validated by JSON Schema (`jexflow/config/validator.py`).
-- **Low Resource Usage**: Minimal dependencies (`httpx`, `lxml`, `jsonschema`, `cssselect`). No browser automation required by default.
-- **Unified Extractors**: Supports CSS selectors and XPath for HTML parsing, as well as JSONPath for REST JSON APIs. Extensible for future document formats.
+- **Low Resource Usage**: HTML parsing uses pure-Python `htmlement` and `elementpath`; no browser automation is required by default.
+- **Unified Extractors**: Supports XPath for HTML and JSONPath for REST JSON APIs. Extensible for future document formats.
 - **Flexible Transformations**: Composable transformations (`trim`, `lower`, `upper`, `replace`, `split`, `regex`).
 - **Sequential Workflows & Loops**: Pass extracted variables between steps and iterate using `for_each`.
 
@@ -24,6 +24,7 @@ Full feature documentation, JSON schema guides, and examples are available in th
 - [Configuration Structure & JSON Schema](docs/configuration-structure.md)
 - [HTTP Requests](docs/requests.md)
 - [Extraction & Selectors](docs/extraction-and-selectors.md)
+- [HTML parsing and XPath](XPATH.md)
 - [Transformations](docs/transformations.md)
 - [Workflows & Loops](docs/workflows-and-loops.md)
 - [Using as a Python Library](docs/python-library-guide.md)
