@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import json
 import re
 from typing import Any
@@ -58,7 +60,8 @@ class JSONPathSelectorEngine(SelectorEngine):
         if selector in ("", "$", "."):
             return list(data) if isinstance(data, list) else [data]
 
-        expr = selector.removeprefix("$").removeprefix(".")
+        expr = selector[1:] if selector.startswith("$") else selector
+        expr = expr[1:] if expr.startswith(".") else expr
 
         if not expr:
             return list(data) if isinstance(data, list) else [data]

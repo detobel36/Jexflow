@@ -6,7 +6,7 @@ Jexflow executes web scraping workflows defined entirely in JSON. It requires mi
 
 ## Dependencies
 
-Install Jexflow directly from its GitHub repository (Python 3.12 or newer):
+Install Jexflow directly from its GitHub repository (Python 3.8 or newer):
 
 ```bash
 python -m pip install "jexflow @ git+https://github.com/detobel36/Jexflow.git"

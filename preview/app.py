@@ -1,7 +1,8 @@
+# ruff: noqa: FA100
 import ipaddress
 import socket
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Any, Dict, Optional
 from urllib.parse import urlparse
 
 import httpx
@@ -31,37 +32,37 @@ class ConfigRequest(BaseModel):
     """Schema for config request body."""
 
     config_json: str
-    filepath: str | None = None
+    filepath: Optional[str] = None
 
 
 class SaveConfigRequest(BaseModel):
     """Schema for saving configuration request body."""
 
     config_json: str
-    filepath: str | None = None
+    filepath: Optional[str] = None
 
 
 class ExportConfigRequest(BaseModel):
     """Schema for exporting configuration request body."""
 
     config_json: str
-    filename: str | None = None
+    filename: Optional[str] = None
 
 
 @app.get("/api/config/schema")
-def get_config_schema() -> dict[str, Any]:
+def get_config_schema() -> Dict[str, Any]:
     """Return JSON Schema for scraper configurations."""
     return SCRAPER_CONFIG_SCHEMA
 
 
 @app.post("/api/config/validate")
-def validate_config(req: ConfigRequest) -> dict[str, Any]:
+def validate_config(req: ConfigRequest) -> Dict[str, Any]:
     """Validate JSON configuration."""
     return validate_scraper_json(req.config_json)
 
 
 @app.post("/api/config/save")
-def save_config(req: SaveConfigRequest) -> dict[str, Any]:
+def save_config(req: SaveConfigRequest) -> Dict[str, Any]:
     """Save JSON configuration to file path on disk."""
     try:
         return session.save_config(req.config_json, filepath=req.filepath)
@@ -89,14 +90,14 @@ def export_config(req: ExportConfigRequest) -> Response:
 
 
 @app.post("/api/session/load")
-def load_session(req: ConfigRequest) -> dict[str, Any]:
+def load_session(req: ConfigRequest) -> Dict[str, Any]:
     """Load and start debug session with configuration string."""
     session.load_config(req.config_json, config_path=req.filepath)
     return session.start()
 
 
 @app.post("/api/session/start")
-def start_session() -> dict[str, Any]:
+def start_session() -> Dict[str, Any]:
     """Start or restart debug session."""
     try:
         return session.start()
@@ -105,31 +106,31 @@ def start_session() -> dict[str, Any]:
 
 
 @app.post("/api/session/next")
-def next_step() -> dict[str, Any]:
+def next_step() -> Dict[str, Any]:
     """Advance to next step/iteration."""
     return session.next()
 
 
 @app.post("/api/session/previous")
-def previous_step() -> dict[str, Any]:
+def previous_step() -> Dict[str, Any]:
     """Navigate backward to previous step/iteration."""
     return session.previous()
 
 
 @app.post("/api/session/next-iteration")
-def next_iteration() -> dict[str, Any]:
+def next_iteration() -> Dict[str, Any]:
     """Navigate to next iteration in loop."""
     return session.next_iteration()
 
 
 @app.post("/api/session/previous-iteration")
-def previous_iteration() -> dict[str, Any]:
+def previous_iteration() -> Dict[str, Any]:
     """Navigate to previous iteration in loop."""
     return session.previous_iteration()
 
 
 @app.post("/api/session/rerun")
-def rerun_current_step(req: ConfigRequest | None = None) -> dict[str, Any]:
+def rerun_current_step(req: Optional[ConfigRequest] = None) -> Dict[str, Any]:
     """Re-run active step with current JSON configuration."""
     if req and req.config_json:
         session.raw_json = req.config_json
@@ -137,13 +138,13 @@ def rerun_current_step(req: ConfigRequest | None = None) -> dict[str, Any]:
 
 
 @app.post("/api/session/restart")
-def restart_session() -> dict[str, Any]:
+def restart_session() -> Dict[str, Any]:
     """Reset debug session and start over from first step."""
     return session.restart()
 
 
 @app.get("/api/session/state")
-def get_session_state() -> dict[str, Any]:
+def get_session_state() -> Dict[str, Any]:
     """Get active session state."""
     return session.get_state()
 
@@ -204,7 +205,7 @@ def validate_proxy_url(url: str) -> None:
 
 @app.get("/api/proxy")
 async def proxy_url(
-    url: Annotated[str, Query(description="Target URL to fetch via proxy")],
+    url: str = Query(..., description="Target URL to fetch via proxy"),  # noqa: FAST002
 ) -> Response:
     """Proxy HTTP GET request to bypass CORS restrictions for preview."""
     validate_proxy_url(url)
@@ -219,9 +220,7 @@ async def proxy_url(
                 "content-security-policy",
                 "x-frame-options",
             }
-            response_headers = {
-                k: v for k, v in resp.headers.items() if k.lower() not in headers_to_exclude
-            }
+            response_headers = {k: v for k, v in resp.headers.items() if k.lower() not in headers_to_exclude}
             return Response(
                 content=resp.content,
                 status_code=resp.status_code,

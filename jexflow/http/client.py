@@ -1,11 +1,15 @@
+from __future__ import annotations
+
 from abc import ABC, abstractmethod
-from types import TracebackType
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import httpx
 
 from jexflow.errors import HTTPError
 from jexflow.http.models import HTTPRequest, HTTPResponse
+
+if TYPE_CHECKING:
+    from types import TracebackType
 
 
 class HTTPClient(ABC):
@@ -15,15 +19,16 @@ class HTTPClient(ABC):
     def send(self, request: HTTPRequest) -> HTTPResponse:
         """Send an HTTP request and returns an HTTPResponse."""
 
-    def close(self) -> None: # noqa: B027
+    def close(self) -> None:  # noqa: B027
         """Close any underlying connection pools/resources."""
 
     def __enter__(self) -> None:
         """Context manager support."""
         return self
 
-    def __exit__(self, exc_type: type[BaseException] | None, exc_val: BaseException | None,
-                 exc_tb: TracebackType | None) -> None:
+    def __exit__(
+        self, exc_type: type[BaseException] | None, exc_val: BaseException | None, exc_tb: TracebackType | None,
+    ) -> None:
         """Context manager support."""
         self.close()
 
@@ -35,7 +40,7 @@ class HTTPXClient(HTTPClient):
         self,
         timeout: float = 30.0,
         headers: dict[str, str] | None = None,
-        follow_redirects: bool = True, # noqa: FBT001,FBT002
+        follow_redirects: bool = True,  # noqa: FBT001,FBT002
         client: httpx.Client | None = None,
     ) -> None:
         """Init.

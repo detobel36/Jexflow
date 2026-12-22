@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import json
 from typing import Any
 
@@ -70,11 +72,13 @@ def validate_scraper_json(json_str: str) -> dict[str, Any]:
             path_list = list(err.path)
             path_str = ".".join(str(p) for p in path_list) if path_list else "root"
             line = find_key_line_number(json_str, path_list)
-            schema_errors.append({
-                "path": path_str,
-                "message": f"{path_str}: {err.message}",
-                "line": line,
-            })
+            schema_errors.append(
+                {
+                    "path": path_str,
+                    "message": f"{path_str}: {err.message}",
+                    "line": line,
+                },
+            )
 
         return {
             "valid": False,

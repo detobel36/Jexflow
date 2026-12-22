@@ -1,4 +1,6 @@
-from pathlib import Path
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 import httpx
 from fastapi.testclient import TestClient
@@ -7,6 +9,9 @@ from jexflow.http import HTTPXClient
 from preview.app import app
 from preview.html_highlighter import highlight_html_elements
 from preview.session import DebugSession
+
+if TYPE_CHECKING:
+    from pathlib import Path
 from preview.validation import find_key_line_number, validate_scraper_json
 
 
@@ -282,6 +287,7 @@ def test_debug_session_save_config(tmp_path: Path):
     # Attempt saving invalid json
     invalid_json = "{"
     import pytest
+
     with pytest.raises(ValueError, match="Cannot save configuration due to syntax error"):
         session.save_config(invalid_json, filepath=target_file)
 

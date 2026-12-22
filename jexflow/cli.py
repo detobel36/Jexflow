@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import argparse
 import json
 import sys
@@ -17,7 +19,8 @@ def main(args: list[str] | None = None) -> int:
         help="Path to JSON configuration file or raw JSON string",
     )
     parser.add_argument(
-        "-o", "--output",
+        "-o",
+        "--output",
         help="Path to output JSON file (default: print to stdout)",
     )
     parser.add_argument(
@@ -44,7 +47,7 @@ def main(args: list[str] | None = None) -> int:
     except ScraperEngineError as e:
         sys.stderr.write(f"Error executing scraper: {e}\n")
         return 1
-    except Exception as e: # noqa: BLE001
+    except Exception as e:  # noqa: BLE001
         sys.stderr.write(f"Unexpected error: {e}\n")
         return 1
     else:

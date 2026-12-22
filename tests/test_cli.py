@@ -1,11 +1,16 @@
-import json
-from pathlib import Path
-from unittest.mock import MagicMock, patch
+from __future__ import annotations
 
-import pytest
+import json
+from typing import TYPE_CHECKING
+from unittest.mock import MagicMock, patch
 
 from jexflow.cli import main
 from jexflow.http import HTTPResponse
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    import pytest
 
 
 def test_cli_stdout(capsys: pytest.CaptureFixture[str]):

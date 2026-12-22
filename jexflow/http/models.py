@@ -1,8 +1,11 @@
+from __future__ import annotations
+
 from dataclasses import dataclass, field
 from typing import Any
 
 HTTP_SUCCESS = 200
 HTTP_MULTIPLE_CHOICE = 300
+
 
 @dataclass
 class HTTPRequest:

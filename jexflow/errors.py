@@ -1,5 +1,7 @@
 """Error hierarchy for Jexflow."""
 
+from __future__ import annotations
+
 
 class JexflowError(Exception):
     """Base exception for all Jexflow errors."""
