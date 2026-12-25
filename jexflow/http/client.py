@@ -68,10 +68,14 @@ class HTTPXClient(HTTPClient):
                 "method": request.method,
                 "url": request.url,
                 "headers": request.headers,
-                "content": request.body if isinstance(request.body, (str, bytes)) else None,
             }
             if request.params:
-                kwargs["params"] = request.params
+                if request.method.upper() == "POST":
+                    kwargs["data"] = request.params
+                else:
+                    kwargs["params"] = request.params
+            if isinstance(request.body, (str, bytes)):
+                kwargs["content"] = request.body
             if request.timeout is not None:
                 kwargs["timeout"] = request.timeout
 

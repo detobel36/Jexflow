@@ -12,7 +12,7 @@ The `request` object in a step specifies how to perform HTTP requests. Jexflow u
 | `method` | string | `"GET"` | HTTP method (e.g., `GET`, `POST`, `PUT`, `DELETE`). |
 | `response_type` | string | Auto-detected | Format of expected response (`"html"`, `"json"`). If omitted, inferred from content-type or structure. |
 | `headers` | object | `{}` | Key-value dictionary of HTTP request headers. Supports templating. |
-| `params` | object | `{}` | Key-value dictionary of URL query string parameters. Supports templating. |
+| `params` | object | `{}` | Key-value parameters. For `GET` and other non-`POST` methods, sent in the URL query string; for `POST`, sent as an `application/x-www-form-urlencoded` form body. Supports templating. |
 
 ---
 
@@ -58,7 +58,7 @@ Variables are resolved from:
 }
 ```
 
-### 3. POST Request with Parameters & Dynamic Headers
+### 3. POST Request with Form Parameters & Dynamic Headers
 
 ```json
 {
@@ -67,7 +67,6 @@ Variables are resolved from:
     "method": "POST",
     "url": "https://api.example.com/items",
     "headers": {
-      "Content-Type": "application/x-www-form-urlencoded",
       "Authorization": "Bearer {{user_token}}"
     },
     "params": {

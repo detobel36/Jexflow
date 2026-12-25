@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from urllib.parse import parse_qs
+
 import httpx
 import pytest
 
@@ -56,3 +58,51 @@ def test_httpx_client_per_request_timeout():
     assert len(passed_timeout) == 1
     assert passed_timeout[0] is not None
     assert passed_timeout[0].get("connect") == 5.0
+
+
+def test_httpx_client_post_params_are_form_encoded():
+    captured_requests = []
+
+    def mock_handler(request: httpx.Request):
+        captured_requests.append(request)
+        return httpx.Response(200, text="OK", request=request)
+
+    transport = httpx.MockTransport(mock_handler)
+    client = HTTPXClient(client=httpx.Client(transport=transport))
+
+    response = client.send(
+        HTTPRequest(
+            url="https://example.com/search",
+            method="POST",
+            params={"query": "French Stream", "page": "2"},
+        ),
+    )
+
+    request = captured_requests[0]
+    assert response.status_code == 200
+    assert str(request.url) == "https://example.com/search"
+    assert request.headers["content-type"] == "application/x-www-form-urlencoded"
+    assert parse_qs(request.content.decode()) == {"query": ["French Stream"], "page": ["2"]}
+
+
+def test_httpx_client_non_post_params_remain_in_query_string():
+    captured_requests = []
+
+    def mock_handler(request: httpx.Request):
+        captured_requests.append(request)
+        return httpx.Response(200, text="OK", request=request)
+
+    transport = httpx.MockTransport(mock_handler)
+    client = HTTPXClient(client=httpx.Client(transport=transport))
+
+    response = client.send(
+        HTTPRequest(
+            url="https://example.com/search",
+            params={"query": "French Stream"},
+        ),
+    )
+
+    request = captured_requests[0]
+    assert response.status_code == 200
+    assert request.url.params == {"query": "French Stream"}
+    assert request.content == b""
