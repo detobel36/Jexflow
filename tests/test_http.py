@@ -104,5 +104,5 @@ def test_httpx_client_non_post_params_remain_in_query_string():
 
     request = captured_requests[0]
     assert response.status_code == 200
-    assert request.url.params == {"query": "French Stream"}
+    assert dict(request.url.params) == {"query": "French Stream"}
     assert request.content == b""
