@@ -60,7 +60,7 @@ def test_httpx_client_per_request_timeout():
     assert passed_timeout[0].get("connect") == 5.0
 
 
-def test_httpx_client_post_params_are_form_encoded():
+def test_httpx_client_post_form_params_are_form_encoded():
     captured_requests = []
 
     def mock_handler(request: httpx.Request):
@@ -75,6 +75,7 @@ def test_httpx_client_post_params_are_form_encoded():
             url="https://example.com/search",
             method="POST",
             params={"query": "French Stream", "page": "2"},
+            params_location="form",
         ),
     )
 
@@ -83,6 +84,30 @@ def test_httpx_client_post_params_are_form_encoded():
     assert str(request.url) == "https://example.com/search"
     assert request.headers["content-type"] == "application/x-www-form-urlencoded"
     assert parse_qs(request.content.decode()) == {"query": ["French Stream"], "page": ["2"]}
+
+
+def test_httpx_client_post_params_default_to_query_string():
+    captured_requests = []
+
+    def mock_handler(request: httpx.Request):
+        captured_requests.append(request)
+        return httpx.Response(200, text="OK", request=request)
+
+    transport = httpx.MockTransport(mock_handler)
+    client = HTTPXClient(client=httpx.Client(transport=transport))
+
+    response = client.send(
+        HTTPRequest(
+            url="https://example.com/search",
+            method="POST",
+            params={"query": "French Stream"},
+        ),
+    )
+
+    request = captured_requests[0]
+    assert response.status_code == 200
+    assert dict(request.url.params) == {"query": "French Stream"}
+    assert request.content == b""
 
 
 def test_httpx_client_non_post_params_remain_in_query_string():

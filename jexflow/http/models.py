@@ -17,6 +17,7 @@ class HTTPRequest:
     params: dict[str, str] = field(default_factory=dict)
     body: Any | None = None
     timeout: float | None = None
+    params_location: str = "query"
 
 
 @dataclass

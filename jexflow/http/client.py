@@ -70,7 +70,7 @@ class HTTPXClient(HTTPClient):
                 "headers": request.headers,
             }
             if request.params:
-                if request.method.upper() == "POST":
+                if request.params_location == "form":
                     kwargs["data"] = request.params
                 else:
                     kwargs["params"] = request.params

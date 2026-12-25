@@ -261,6 +261,7 @@ class StepExecutor:
         method = req_config.get("method", "GET").upper()
         headers = TemplateRenderer.render_data(req_config.get("headers", {}), tpl_ctx)
         params = TemplateRenderer.render_data(req_config.get("params", {}), tpl_ctx)
+        params_location = req_config.get("params_location", "query")
         timeout = req_config.get("timeout")
         retries = req_config.get("retries", req_config.get("retry", 0))
         retry_delay = req_config.get("retry_delay", 0)
@@ -270,6 +271,7 @@ class StepExecutor:
             method=method,
             headers=headers,
             params=params,
+            params_location=params_location,
             timeout=float(timeout) if timeout is not None else None,
         )
 
@@ -376,6 +378,7 @@ class StepExecutor:
                 "method": method,
                 "headers": headers,
                 "params": params,
+                "params_location": request.params_location,
             },
             "response": {
                 "status_code": getattr(response, "status_code", 200),

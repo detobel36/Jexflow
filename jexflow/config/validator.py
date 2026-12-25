@@ -97,6 +97,11 @@ SCRAPER_CONFIG_SCHEMA: dict[str, Any] = {
                     "type": "object",
                     "additionalProperties": {"type": "string"},
                 },
+                "params_location": {
+                    "type": "string",
+                    "enum": ["query", "form"],
+                    "default": "query",
+                },
                 "csrf_token": {"$ref": "#/definitions/csrf_token"},
                 "timeout": {"type": "number", "minimum": 0},
                 "retries": {"type": "integer", "minimum": 0},
