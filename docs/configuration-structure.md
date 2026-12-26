@@ -161,6 +161,30 @@ Each step defines a stage in the scraping workflow.
 | `extract` | object | No | Root element selector for container items. See [Extraction & Selectors](extraction-and-selectors.md). |
 | `fields` | object | No | Extraction rules for individual or nested fields. See [Extraction & Selectors](extraction-and-selectors.md). |
 | `for_each` | object | No | Iterates over previous step results or sub-items. See [Workflows & Loops](workflows-and-loops.md). |
+| `include` | string | No | Instead of a normal step, includes another JSON flow at this position. The path is relative to the file containing the include. |
+
+### Including another flow
+
+An include is written as an item in `steps` and contains only the `include` property:
+
+```json
+{
+  "name": "main",
+  "variables": {
+    "base_url": "https://example.com",
+    "language": "en"
+  },
+  "steps": [
+    { "id": "start", "request": { "url": "{{base_url}}" } },
+    { "include": "flows/details.json" },
+    { "id": "finish", "request": { "url": "{{base_url}}/done" } }
+  ]
+}
+```
+
+The included file is a regular Jexflow configuration. Its steps are inserted at the include position, and nested includes are resolved relative to their own files. Variables are merged globally: variables declared by an included flow override variables with the same name from its parent, while all other parent variables remain available. When multiple flows define the same variable, the later include in step order takes precedence.
+
+Circular includes, missing files, and duplicate step IDs in the expanded flow are rejected with a configuration error. Include paths in configurations loaded from a Python dictionary or JSON string are relative to the current working directory by default; `ConfigLoader.load_from_dict` and `ConfigLoader.load_from_json` accept `base_dir` to choose another base directory.
 
 ---
 
