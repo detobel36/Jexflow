@@ -393,6 +393,123 @@ def test_nested_loops_same_page_and_for_each_rest():
     assert results[2]["price"] == "$849"
 
 
+def test_for_each_when_skips_request_and_preserves_every_item():
+    from jexflow.http import HTTPXClient
+
+    products = """
+    <html><body>
+        <div class="product"><span class="id">1</span><span class="category">fruit</span></div>
+        <div class="product"><span class="id">2</span><span class="category">household</span></div>
+        <div class="product"><span class="id">3</span><span class="category">vegetable</span></div>
+    </body></html>
+    """
+    requests: list[str] = []
+
+    def mock_handler(request: httpx.Request):
+        url = str(request.url)
+        requests.append(url)
+        if url == "https://example.com/products":
+            return httpx.Response(200, text=products, request=request)
+        return httpx.Response(
+            200,
+            text=f'{{"detail":"detail-{url.rsplit("/", 1)[-1]}"}}',
+            headers={"content-type": "application/json"},
+            request=request,
+        )
+
+    client = httpx.Client(transport=httpx.MockTransport(mock_handler))
+    config = {
+        "name": "conditional_for_each",
+        "steps": [
+            {
+                "id": "products",
+                "request": {"url": "https://example.com/products"},
+                "extract": {"selector": ".//div[@class='product']"},
+                "fields": {
+                    "id": {"extract": {"selector": ".//span[@class='id']"}},
+                    "category": {"extract": {"selector": ".//span[@class='category']"}},
+                },
+            },
+            {
+                "id": "details",
+                "for_each": {
+                    "from": "products",
+                    "when": {
+                        "any": [
+                            {"field": "category", "operator": "equals", "value": "fruit"},
+                            {"field": "category", "operator": "equals", "value": "vegetable"},
+                        ],
+                    },
+                },
+                "request": {"url": "https://example.com/details/{{id}}"},
+                "fields": {
+                    "detail": {
+                        "extract": {"selector": "$.detail", "selector_type": "jsonpath"},
+                    },
+                },
+            },
+        ],
+    }
+
+    ConfigValidator.validate(config)
+    results = Scraper(config=config, http_client=HTTPXClient(client=client)).run()
+
+    assert len(results) == 3
+    assert results[0] == {"id": "1", "category": "fruit", "detail": "detail-1"}
+    assert results[1] == {"id": "2", "category": "household"}
+    assert results[2] == {"id": "3", "category": "vegetable", "detail": "detail-3"}
+    assert requests == [
+        "https://example.com/products",
+        "https://example.com/details/1",
+        "https://example.com/details/3",
+    ]
+
+
+def test_for_each_when_preserves_item_when_response_extracts_nothing():
+    from jexflow.http import HTTPXClient
+
+    calls: list[str] = []
+
+    def mock_handler(request: httpx.Request):
+        calls.append(str(request.url))
+        if str(request.url) == "https://example.com/products":
+            return httpx.Response(200, text='[{"id": 1, "category": "fruit"}]', request=request)
+        return httpx.Response(
+            200,
+            text='{"results":[]}',
+            headers={"content-type": "application/json"},
+            request=request,
+        )
+
+    config = {
+        "name": "conditional_no_extraction",
+        "steps": [
+            {
+                "id": "products",
+                "request": {"url": "https://example.com/products"},
+                "extract": {"selector": "$[*]", "selector_type": "jsonpath"},
+            },
+            {
+                "id": "details",
+                "for_each": {"from": "products", "when": {"field": "category", "operator": "equals", "value": "fruit"}},
+                "request": {"url": "https://example.com/details/{{id}}"},
+                "extract": {"selector": "$.results[*]", "selector_type": "jsonpath"},
+                "fields": {
+                    "detail": {
+                        "extract": {"selector": "$.missing", "selector_type": "jsonpath"},
+                    },
+                },
+            },
+        ],
+    }
+    client = httpx.Client(transport=httpx.MockTransport(mock_handler))
+
+    results = Scraper(config=config, http_client=HTTPXClient(client=client)).run()
+
+    assert results == [{"id": 1, "category": "fruit"}]
+    assert calls == ["https://example.com/products", "https://example.com/details/1"]
+
+
 def test_workflow_positional_selector():
     page_html = """
     <html>

@@ -28,15 +28,19 @@ Welcome to the **Jexflow** wiki! Jexflow is a lightweight, configuration-driven 
    - Passing extracted data across sequential steps
    - Iterating over step results with `for_each` loops
    - Variable scope and precedence
-7. [Scraper Preview & Debugger](preview-debugger.md)
+7. [Conditions & Conditional Loops](conditions.md)
+   - Filtering step results with `conditions`
+   - Skipping `for_each` requests with `for_each.when`
+   - Combining conditions with `any` and `all`
+8. [Scraper Preview & Debugger](preview-debugger.md)
    - Interactive developer tool overview
    - Launching via CLI (`python -m preview`)
    - Step navigation, element highlighting, and loop iteration debugging
-8. [Using Jexflow as a Python Library](python-library-guide.md)
+9. [Using Jexflow as a Python Library](python-library-guide.md)
    - Programmatic workflow execution with `Scraper`
    - Low-level HTML/JSON parsing and XPath/JSONPath selection
    - Registering custom document parsers and selector engines
-9. [Price Comparison Tutorial Across Multiple Stores](price-comparison-tutorial.md)
+10. [Price Comparison Tutorial Across Multiple Stores](price-comparison-tutorial.md)
    - Multi-store price comparison workflow (Delhaize & Colruyt)
    - Generic Python runner without store-specific code
 

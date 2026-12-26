@@ -140,10 +140,14 @@ class ConditionEvaluator:
         item: dict[str, Any],
         context_data: dict[str, Any] | None = None,
     ) -> bool:
-        """Evaluate a list of conditions (AND logic) or single condition object."""
+        """Evaluate a condition, a group, or a list of conditions (AND logic)."""
+        if isinstance(conditions, dict):
+            if "any" in conditions:
+                return any(cls.evaluate_conditions(cond, item, context_data) for cond in conditions["any"])
+            if "all" in conditions:
+                return all(cls.evaluate_conditions(cond, item, context_data) for cond in conditions["all"])
+            return cls.evaluate_condition(conditions, item, context_data)
+
         if not conditions:
             return True
-        if isinstance(conditions, dict):
-            conditions = [conditions]
-
-        return all(cls.evaluate_condition(cond, item, context_data) for cond in conditions)
+        return all(cls.evaluate_conditions(cond, item, context_data) for cond in conditions)

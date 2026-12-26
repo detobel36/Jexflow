@@ -256,6 +256,8 @@ class DebugSession:
             "extract": trace.get("extract") if trace else None,
             "fields": trace.get("fields", {}) if trace else {},
             "results": trace.get("results", []) if trace else [],
+            "skipped": trace.get("skipped", False) if trace else False,
+            "skip_reason": trace.get("skip_reason") if trace else None,
             "error": trace.get("error") if trace else None,
             "highlighted_html": highlighted_html,
             "raw_html": trace["response"].get("text", "") if trace and trace.get("response") else "",

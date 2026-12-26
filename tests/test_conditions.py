@@ -63,3 +63,26 @@ def test_multiple_conditions():
     assert ConditionEvaluator.evaluate_conditions(conditions, valid_item) is True
     assert ConditionEvaluator.evaluate_conditions(conditions, invalid_item_zero) is False
     assert ConditionEvaluator.evaluate_conditions(conditions, invalid_item_price) is False
+
+
+def test_condition_groups_any_and_all():
+    item = {"category": "vegetable", "price": "4.50"}
+    any_condition = {
+        "any": [
+            {"field": "category", "operator": "equals", "value": "fruit"},
+            {"field": "category", "operator": "equals", "value": "vegetable"},
+        ],
+    }
+    all_condition = {
+        "all": [
+            {"field": "category", "operator": "equals", "value": "vegetable"},
+            {"field": "price", "operator": "smaller_than", "value": 5},
+        ],
+    }
+
+    assert ConditionEvaluator.evaluate_conditions(any_condition, item) is True
+    assert ConditionEvaluator.evaluate_conditions(all_condition, item) is True
+    assert ConditionEvaluator.evaluate_conditions(
+        {"any": [{"field": "category", "operator": "equals", "value": "fruit"}]},
+        item,
+    ) is False

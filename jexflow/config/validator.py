@@ -65,6 +65,12 @@ SCRAPER_CONFIG_SCHEMA: dict[str, Any] = {
             "additionalProperties": False,
         },
         "condition": {
+            "oneOf": [
+                {"$ref": "#/definitions/condition_leaf"},
+                {"$ref": "#/definitions/condition_group"},
+            ],
+        },
+        "condition_leaf": {
             "type": "object",
             "required": ["operator", "value"],
             "properties": {
@@ -84,6 +90,33 @@ SCRAPER_CONFIG_SCHEMA: dict[str, Any] = {
             },
             "additionalProperties": False,
         },
+        "condition_group": {
+            "type": "object",
+            "oneOf": [
+                {
+                    "required": ["any"],
+                    "properties": {
+                        "any": {
+                            "type": "array",
+                            "minItems": 1,
+                            "items": {"$ref": "#/definitions/condition"},
+                        },
+                    },
+                    "additionalProperties": False,
+                },
+                {
+                    "required": ["all"],
+                    "properties": {
+                        "all": {
+                            "type": "array",
+                            "minItems": 1,
+                            "items": {"$ref": "#/definitions/condition"},
+                        },
+                    },
+                    "additionalProperties": False,
+                },
+            ],
+        },
         "for_each": {
             "type": "object",
             "required": ["from"],
@@ -92,6 +125,7 @@ SCRAPER_CONFIG_SCHEMA: dict[str, Any] = {
                 "field": {"type": "string"},
                 "sub_field": {"type": "string"},
                 "delay": {"type": "number", "minimum": 0},
+                "when": {"$ref": "#/definitions/condition"},
             },
             "additionalProperties": False,
         },

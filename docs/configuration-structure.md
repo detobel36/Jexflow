@@ -24,11 +24,20 @@ classDiagram
         +Request request
         +Extract extract
         +Map~String, Field~ fields
+        +List~Condition~ conditions
     }
     class ForEach {
         +String from
         +String field
         +String sub_field
+        +Condition when
+    }
+    class Condition {
+        +String field
+        +String operator
+        +Any value
+        +List~Condition~ any
+        +List~Condition~ all
     }
     class Request {
         +String method
@@ -54,6 +63,8 @@ classDiagram
     Step "0..1" *-- "1" Request
     Step "0..1" *-- "1" Extract
     Step "0..1" *-- "*" Field
+    Step "0..*" *-- "1" Condition
+    ForEach "0..1" *-- "1" Condition
     Field "0..1" *-- "1" Extract
     Field "0..1" *-- "*" Field
 ```
@@ -93,8 +104,9 @@ If validation fails, a `ConfigValidationError` is raised detailing all mismatche
 ### Key Schema Constraints
 
 1. **Strict Extractions**: Field extraction definitions require selector properties (`selector`, `selector_type`) to be nested inside an `extract` object for both leaf and nested fields.
-2. **Condition Operators**: Step conditions use snake_case operators (`contains`, `not_contains`, `equals`, `not_equals`, `bigger_than`, `smaller_than`).
-3. **Selector Types**: Supported selector types are `"xpath"`, `"jsonpath"`, and `"json"`. Use XPath for HTML.
+2. **Condition Operators**: Conditions use snake_case operators (`contains`, `not_contains`, `equals`, `not_equals`, `bigger_than`, `smaller_than`) and can be combined with `any` or `all`.
+3. **Conditional Loops**: `for_each.when` controls whether a request runs for each loop item. See [Conditions](conditions.md).
+4. **Selector Types**: Supported selector types are `"xpath"`, `"jsonpath"`, and `"json"`. Use XPath for HTML.
 
 ---
 
@@ -162,6 +174,7 @@ Each step defines a stage in the scraping workflow.
 | `fields` | object | No | Extraction rules for individual or nested fields. See [Extraction & Selectors](extraction-and-selectors.md). |
 | `for_each` | object | No | Iterates over previous step results or sub-items. See [Workflows & Loops](workflows-and-loops.md). |
 | `include` | string | No | Instead of a normal step, includes another JSON flow at this position. The path is relative to the file containing the include. |
+| `conditions` | array | No | Filters extracted results after this step has run. This does not skip requests in a `for_each` loop. See [Conditions](conditions.md). |
 
 ### Including another flow
 

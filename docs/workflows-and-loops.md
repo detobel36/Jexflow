@@ -65,6 +65,8 @@ You can extract nested structures by defining a field containing its own `fields
 
 To perform multi-step web scraping (e.g., fetching a list of items or nested sub-items first, and then visiting each item URL or REST endpoint to extract detailed info), use the `for_each` construct inside a step.
 
+An optional `for_each.when` condition can skip the request for selected items while keeping those items in the step results. See [Conditions](conditions.md) for the condition syntax and examples.
+
 ### `for_each` Schema & Properties
 
 | Property | Type | Required | Description |
@@ -72,6 +74,7 @@ To perform multi-step web scraping (e.g., fetching a list of items or nested sub
 | `from` | string | **Yes** | The `id` of a previous step whose extracted items array should be iterated over. |
 | `field` | string | No | Specific field or dot-separated path (e.g. `sub_products` or `sub_products.sub_id`) from each item in the referenced step to iterate over or expose in the current step template. |
 | `sub_field` | string | No | Optional key name to extract from nested dictionary items when exposing as `{{value}}`. |
+| `when` | object | No | Condition evaluated for each loop item before the request. Non-matching items are passed through unchanged. |
 
 When iterating over step results:
 - If `field` references a list field (such as a nested array of sub-products), `for_each` iterates through every sub-item for each parent item.

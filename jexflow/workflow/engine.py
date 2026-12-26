@@ -405,6 +405,40 @@ class StepExecutor:
         results, _ = self.execute_single_request_with_trace(step_config, context)
         return results
 
+    @staticmethod
+    def _build_loop_context(
+        item: dict[str, Any],
+        sub_item: Any,  # noqa: ANN401
+        sub_field: str | None,
+    ) -> dict[str, Any]:
+        """Build the template and condition context for one loop iteration."""
+        loop_ctx = dict(item)
+        if not isinstance(sub_item, dict):
+            loop_ctx["value"] = sub_item
+            return loop_ctx
+
+        loop_ctx.update(sub_item)
+        value_field = next(
+            (field for field in ("value", sub_field, "id", "sub_id") if field and field in sub_item),
+            None,
+        )
+        loop_ctx["value"] = sub_item[value_field] if value_field else sub_item
+        return loop_ctx
+
+    @staticmethod
+    def _merge_for_each_result(
+        item: dict[str, Any],
+        sub_item: Any,  # noqa: ANN401
+        result: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Merge the source item, current sub-item, and optional request result."""
+        merged = dict(item)
+        if isinstance(sub_item, dict):
+            merged.update(sub_item)
+        if result:
+            merged.update(result)
+        return merged
+
     def _execute_for_each_sub_item_with_trace(
         self,
         step_config: dict[str, Any],
@@ -414,34 +448,40 @@ class StepExecutor:
         sub_field: str | None,
     ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
         """Execute step request for a single sub-item in for_each loop and return trace."""
-        loop_ctx: dict[str, Any] = dict(item)
-        if isinstance(sub_item, dict):
-            loop_ctx.update(sub_item)
-            if "value" in sub_item:
-                loop_ctx["value"] = sub_item["value"]
-            elif sub_field and sub_field in sub_item:
-                loop_ctx["value"] = sub_item[sub_field]
-            elif "id" in sub_item:
-                loop_ctx["value"] = sub_item["id"]
-            elif "sub_id" in sub_item:
-                loop_ctx["value"] = sub_item["sub_id"]
-            else:
-                loop_ctx["value"] = sub_item
-        else:
-            loop_ctx["value"] = sub_item
-
+        loop_ctx = self._build_loop_context(item, sub_item, sub_field)
         context.push_loop_context(loop_ctx)
         try:
+            when = step_config.get("for_each", {}).get("when")
+            if when and not ConditionEvaluator.evaluate_conditions(
+                when,
+                loop_ctx,
+                context.get_template_context(),
+            ):
+                skipped_result = self._merge_for_each_result(item, sub_item)
+                trace = {
+                    "step_id": step_config.get("id"),
+                    "request": None,
+                    "response": None,
+                    "doc_type": "none",
+                    "extract": None,
+                    "fields": {},
+                    "results": [skipped_result],
+                    "skipped": True,
+                    "skip_reason": "for_each.when did not match",
+                }
+                trace["loop_context"] = dict(loop_ctx)
+                return [skipped_result], trace
+
             res_list, trace = self.execute_single_request_with_trace(step_config, context)
-            sub_results: list[dict[str, Any]] = []
-            for r in res_list:
-                merged = dict(item)
-                if isinstance(sub_item, dict):
-                    merged.update(sub_item)
-                merged.update(r)
-                sub_results.append(merged)
+            sub_results = [self._merge_for_each_result(item, sub_item, result) for result in res_list]
+
+            if not sub_results and when:
+                preserved_item = self._merge_for_each_result(item, sub_item)
+                sub_results.append(preserved_item)
+                trace["results"] = [preserved_item]
 
             trace["loop_context"] = dict(loop_ctx)
+            trace["skipped"] = False
             return sub_results, trace
         finally:
             context.pop_loop_context()

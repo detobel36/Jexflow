@@ -27,6 +27,7 @@ Full feature documentation, JSON schema guides, and examples are available in th
 - [HTML parsing and XPath](XPATH.md)
 - [Transformations](docs/transformations.md)
 - [Workflows & Loops](docs/workflows-and-loops.md)
+- [Conditions & Conditional Loops](docs/conditions.md)
 - [Using as a Python Library](docs/python-library-guide.md)
 
 ## Quick Start
