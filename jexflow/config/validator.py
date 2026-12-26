@@ -33,9 +33,22 @@ SCRAPER_CONFIG_SCHEMA: dict[str, Any] = {
     "definitions": {
         "step": {
             "type": "object",
-            "required": ["id"],
+            "oneOf": [
+                {
+                    "required": ["id"],
+                    "not": {"required": ["include"]},
+                },
+                {
+                    "required": ["include"],
+                    "properties": {
+                        "include": {"type": "string", "minLength": 1},
+                    },
+                    "additionalProperties": False,
+                },
+            ],
             "properties": {
                 "id": {"type": "string"},
+                "include": {"type": "string", "minLength": 1},
                 "parser": {"type": "string"},
                 "for_each": {"$ref": "#/definitions/for_each"},
                 "request": {"$ref": "#/definitions/request"},
@@ -200,31 +213,108 @@ class ConfigLoader:
     """Loads and validates JSON scraper configurations."""
 
     @staticmethod
-    def load_from_dict(config_dict: dict[str, Any]) -> dict[str, Any]:
-        """Load and validate a scraper configuration from a dictionary."""
+    def load_from_dict(
+        config_dict: dict[str, Any],
+        base_dir: str | PathLike[str] | None = None,
+    ) -> dict[str, Any]:
+        """Load and validate a scraper configuration from a dictionary.
+
+        Include paths are resolved relative to ``base_dir`` or the current
+        working directory when no base directory is supplied.
+        """
         ConfigValidator.validate(config_dict)
-        return config_dict
+        source_dir = Path(base_dir) if base_dir is not None else Path.cwd()
+        return ConfigLoader._resolve_config(config_dict, source_dir.resolve(), ())
 
     @staticmethod
-    def load_from_json(json_str: str) -> dict[str, Any]:
+    def load_from_json(
+        json_str: str,
+        base_dir: str | PathLike[str] | None = None,
+    ) -> dict[str, Any]:
         """Load and validate a scraper configuration from a JSON string."""
         try:
             data = json.loads(json_str)
         except json.JSONDecodeError as e:
             msg = f"Invalid JSON format: {e}"
             raise ConfigValidationError(msg) from e
-        return ConfigLoader.load_from_dict(data)
+        return ConfigLoader.load_from_dict(data, base_dir=base_dir)
 
     @staticmethod
     def load_from_file(filepath: str | PathLike[str]) -> dict[str, Any]:
         """Load and validate a scraper configuration from a JSON file."""
+        return ConfigLoader._load_file(Path(filepath), ())
+
+    @staticmethod
+    def _read_file(filepath: Path) -> dict[str, Any]:
         try:
-            with Path(filepath).open(encoding="utf-8") as f:
-                data = json.load(f)
+            with filepath.open(encoding="utf-8") as config_file:
+                data = json.load(config_file)
         except FileNotFoundError as e:
             msg = f"Configuration file not found: {filepath}"
             raise ConfigValidationError(msg) from e
         except json.JSONDecodeError as e:
             msg = f"Invalid JSON in configuration file '{filepath}': {e}"
             raise ConfigValidationError(msg) from e
-        return ConfigLoader.load_from_dict(data)
+        except OSError as e:
+            msg = f"Unable to read configuration file '{filepath}': {e}"
+            raise ConfigValidationError(msg) from e
+        return data
+
+    @staticmethod
+    def _load_file(filepath: Path, active_paths: tuple[Path, ...]) -> dict[str, Any]:
+        resolved_path = filepath.resolve()
+        if resolved_path in active_paths:
+            cycle = " -> ".join(str(path) for path in (*active_paths, resolved_path))
+            msg = f"Circular flow include detected: {cycle}"
+            raise ConfigValidationError(msg)
+
+        config = ConfigLoader._read_file(resolved_path)
+        ConfigValidator.validate(config)
+        return ConfigLoader._resolve_config(
+            config,
+            resolved_path.parent,
+            (*active_paths, resolved_path),
+        )
+
+    @staticmethod
+    def _resolve_config(
+        config: dict[str, Any],
+        source_dir: Path,
+        active_paths: tuple[Path, ...],
+    ) -> dict[str, Any]:
+        """Inline included flows while preserving step order and variable precedence."""
+        resolved_config = dict(config)
+        variables = dict(config.get("variables", {}))
+        steps: list[dict[str, Any]] = []
+
+        for step in config["steps"]:
+            include_path = step.get("include")
+            if include_path is None:
+                steps.append(step)
+                continue
+
+            included_config = ConfigLoader._load_file(source_dir / include_path, active_paths)
+            variables.update(included_config.get("variables", {}))
+            steps.extend(included_config["steps"])
+
+        resolved_config["steps"] = steps
+        if "variables" in config or variables:
+            resolved_config["variables"] = variables
+
+        ConfigLoader._validate_unique_step_ids(steps)
+        return resolved_config
+
+    @staticmethod
+    def _validate_unique_step_ids(steps: list[dict[str, Any]]) -> None:
+        seen_ids: set[str] = set()
+        duplicate_ids: set[str] = set()
+        for step in steps:
+            step_id = step["id"]
+            if step_id in seen_ids:
+                duplicate_ids.add(step_id)
+            seen_ids.add(step_id)
+
+        if duplicate_ids:
+            duplicate_list = ", ".join(sorted(duplicate_ids))
+            msg = f"Duplicate step id(s) after resolving flow includes: {duplicate_list}"
+            raise ConfigValidationError(msg)
