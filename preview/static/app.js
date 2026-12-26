@@ -609,12 +609,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Response tab
     const resp = state.response || {};
-    document.getElementById("resp-status").textContent = resp.status_code ? `${resp.status_code} OK` : "-";
+    document.getElementById("resp-status").textContent = state.skipped
+      ? "Skipped"
+      : resp.status_code
+        ? `${resp.status_code} OK`
+        : "-";
     document.getElementById("resp-duration").textContent = resp.duration_ms ? `${resp.duration_ms} ms` : "-";
     document.getElementById("resp-size").textContent = resp.size_bytes ? `${resp.size_bytes} B` : "-";
     document.getElementById("resp-content-type").textContent = resp.content_type || "-";
     renderKeyValueTable("resp-headers-table", resp.headers);
-    document.getElementById("resp-body-view").textContent = resp.text || "(empty body)";
+    document.getElementById("resp-body-view").textContent =
+      state.skip_reason || resp.text || "(empty body)";
 
     // Transforms tab
     const transformsContainer = document.getElementById("transforms-pipeline-view");

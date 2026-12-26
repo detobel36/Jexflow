@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from typing import TYPE_CHECKING
 
 import httpx
@@ -33,6 +34,97 @@ def test_validate_scraper_json_valid():
     assert res["syntax_error"] is None
     assert res["schema_errors"] == []
     assert res["config"]["name"] == "test_scraper"
+
+
+def test_validate_scraper_json_accepts_for_each_when():
+    raw_json = json.dumps(
+        {
+            "name": "conditional_loop",
+            "steps": [
+                {
+                    "id": "products",
+                    "for_each": {
+                        "from": "source",
+                        "when": {
+                            "any": [
+                                {"field": "category", "operator": "equals", "value": "fruit"},
+                                {"field": "category", "operator": "equals", "value": "vegetable"},
+                            ],
+                        },
+                    },
+                },
+            ],
+        },
+    )
+
+    result = validate_scraper_json(raw_json)
+
+    assert result["valid"] is True
+
+
+def test_validate_scraper_json_rejects_empty_condition_groups():
+    raw_json = json.dumps(
+        {
+            "name": "invalid_condition_group",
+            "steps": [
+                {
+                    "id": "details",
+                    "for_each": {
+                        "from": "products",
+                        "when": {"any": []},
+                    },
+                },
+            ],
+        },
+    )
+
+    result = validate_scraper_json(raw_json)
+
+    assert result["valid"] is False
+    assert result["schema_errors"]
+
+
+def test_preview_exposes_skipped_for_each_iteration():
+    calls: list[str] = []
+
+    def mock_handler(request: httpx.Request):
+        calls.append(str(request.url))
+        return httpx.Response(
+            200,
+            text='[{"id": 1, "category": "household"}]',
+            headers={"content-type": "application/json"},
+            request=request,
+        )
+
+    config = {
+        "name": "preview_skipped_iteration",
+        "steps": [
+            {
+                "id": "products",
+                "request": {"url": "https://example.com/products"},
+                "extract": {"selector": "$[*]", "selector_type": "jsonpath"},
+            },
+            {
+                "id": "details",
+                "for_each": {
+                    "from": "products",
+                    "when": {"field": "category", "operator": "equals", "value": "fruit"},
+                },
+                "request": {"url": "https://example.com/details/{{id}}"},
+            },
+        ],
+    }
+    client = HTTPXClient(client=httpx.Client(transport=httpx.MockTransport(mock_handler)))
+    session = DebugSession(json_config=config, http_client=client)
+
+    session.start()
+    state = session.next()
+
+    assert state["skipped"] is True
+    assert state["skip_reason"] == "for_each.when did not match"
+    assert state["request"] is None
+    assert state["results"] == [{"id": 1, "category": "household"}]
+    assert calls == ["https://example.com/products"]
 
 
 def test_validate_scraper_json_invalid_syntax():
